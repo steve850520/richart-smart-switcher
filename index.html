@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="台新 Richart 卡整合優化版工具：結合「睡前切換刷試算」與「結帳前店家／支付方式速查」，支援目前方案免切換判斷、2027 Chill刷 2.0、聯卡中心小額支付名單警示與離線 PWA。">
   <meta name="theme-color" content="#D70C18">
@@ -146,9 +146,74 @@
       <!-- 分頁 1：今日試算 -->
       <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
         <div class="card">
-          <div class="section-head">
+          <div class="section-head" style="flex-wrap:wrap">
             <h2>新增今日刷卡／行動支付消費</h2>
+            <div class="import-toolbar">
+              <button type="button" class="btn btn-sm btn-outline-red" id="openPasteModalBtn">📋 貼上通知／文字</button>
+              <label class="btn btn-sm btn-outline-red" style="cursor:pointer">
+                🖼 選截圖辨識
+                <input type="file" id="ocrImageInput" accept="image/*" hidden>
+              </label>
+              <button type="button" class="btn btn-sm" id="openShortcutGuideBtn">📱 iPhone 捷徑教學</button>
+            </div>
           </div>
+
+          <!-- 智慧貼上與截圖辨識面板 -->
+          <div id="smartImportPanel" class="import-box" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <b>⚡ 免打字智慧批次匯入</b>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm" id="readClipboardBtn">📥 讀取剪貼簿</button>
+                <button type="button" class="btn btn-sm" id="closeImportPanelBtn">✕ 關閉</button>
+              </div>
+            </div>
+            <p class="small">可貼上<b>台新 LINE 刷卡通知</b>、<b>Richart 未出帳明細（iPhone 截圖長按拷貝原況文字）</b>、或隨手輸入 <code>全家 120 台新pay</code>（一行一筆）。亦會自動辨識 <code>連加*</code>（LINE Pay）、<code>優食台灣</code>（Uber Eats）等簽單名稱！</p>
+            <div id="ocrStatusMsg" class="alert alert-info" hidden></div>
+            <textarea id="importTextarea" class="input import-textarea" rows="5" placeholder="貼上刷卡通知或明細文字，例如：&#10;您尾號8899信用卡於12/25消費NT$120，特店：台新Pay-全家便利商店&#10;連加*50嵐 $65&#10;海底撈火鍋信義店 NT$1,580"></textarea>
+            <div id="importPreviewBox"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button type="button" class="btn btn-sm" id="clearImportTextBtn">清空文字</button>
+              <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn" disabled>＋ 匯入消費</button>
+            </div>
+          </div>
+
+          <!-- iPhone 捷徑自動化設定精靈 -->
+          <div id="shortcutGuidePanel" class="import-box" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <b>📱 iPhone 免打字捷徑設定（3 分鐘一次搞定）</b>
+              <button type="button" class="btn btn-sm" id="closeShortcutGuideBtn">✕ 關閉</button>
+            </div>
+
+            <div class="guide-step">
+              <b>做法 A：Apple Pay 感應刷完「全自動帶入」（推薦常刷 Apple Pay）</b>
+              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
+                <li>打開 iPhone 內建「<b>捷徑</b>」App → 點下方「<b>自動化</b>」→ 右上角「<b>＋</b>」。</li>
+                <li>選「<b>交易</b>（或錢包）」→ 勾選您的<b>台新 Richart 卡</b> → 改選「<b>立即執行</b>」→ 下一步 → 新增空白自動化動作。</li>
+                <li>加入動作「<b>打開網址</b>」，貼上下方專屬網址，並把 <code>商家名稱</code> 與 <code>金額數字</code> 位置點一下替換為捷徑的「<b>交易 → 商家</b>」與「<b>交易 → 金額（或名稱）</b>」變數即可！</li>
+              </ol>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <code class="url-chip" id="applePayUrlSample"></code>
+                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="applepay">複製 Apple Pay 網址範本</button>
+              </div>
+            </div>
+
+            <div class="guide-step">
+              <b>做法 B：Richart／LINE 明細截圖「0.2 秒極速辨識」（連台新Pay、網購都通吃！）</b>
+              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
+                <li>在「<b>捷徑</b>」App 新增捷徑（命名為「匯入權益聰明切」），點上方資訊 <code>ⓘ</code> 開啟「<b>在分享表單中顯示</b>」（只勾影像）。</li>
+                <li>加入動作 1：「<b>從影像中擷取文字</b>」（使用 iPhone 原生離線中文辨識，超快超準）。</li>
+                <li>加入動作 2：「<b>URL 編碼</b>」（編碼「來自影像的文字」）。</li>
+                <li>加入動作 3：「<b>打開網址</b>」，貼上下方範本並把最後接上「<b>URL 編碼的文字</b>」變數。之後睡前在 Richart 明細<b>截一張圖 → 左下角分享 → 點此捷徑</b>就整頁匯入完成！</li>
+              </ol>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <code class="url-chip" id="ocrUrlSample"></code>
+                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="ocr">複製截圖匯入網址範本</button>
+              </div>
+            </div>
+
+            <p class="small" style="color:var(--warn)">💡 <b>iOS 小提醒</b>：iPhone 的「Safari 瀏覽器」與「桌面主畫面 App」儲存空間是分開的。若使用捷徑「打開網址」自動累積整天消費，建議直接將 Safari 網頁加書籤查看；若偏好用「桌面主畫面 App」，可把捷徑最後一步改為「<b>拷貝至剪貼簿</b>」，打開桌面 App 點「<b>📋 貼上通知／文字 → 讀取剪貼簿</b>」即可一秒匯入！</p>
+          </div>
+
           <div class="search-row">
             <div class="search-wrap">
               <input type="search" id="calcSearchInput" class="input" placeholder="輸入店家或別名（如：全家、家樂福、海底撈、星宇）" autocomplete="off" enterkeyhint="done" aria-label="搜尋店家加入今日消費">

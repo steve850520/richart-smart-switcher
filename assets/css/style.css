@@ -657,3 +657,58 @@ details.acc[open] summary::after { content: "－"; }
   padding: 6px 0;
   border-top: 1px solid var(--line);
 }
+
+/* ---- Smart Import & iPhone Shortcut Guide ---- */
+.import-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.import-box {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--field-line);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+}
+.import-textarea {
+  min-height: 112px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: var(--font);
+}
+.preview-list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.guide-step {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.url-chip {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--fill);
+  font-size: 0.78rem;
+  word-break: break-all;
+}

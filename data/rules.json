@@ -436,8 +436,149 @@
     "北捷": [
       "台北捷運（感應支付）"
     ],
+    "台北捷運": [
+      "台北捷運（感應支付）"
+    ],
     "繳稅費": [
       "水電瓦斯、電信代扣、繳稅、規費"
+    ],
+    "優食台灣": [
+      "Uber Eats"
+    ],
+    "優食": [
+      "Uber Eats"
+    ],
+    "UBEREATS": [
+      "Uber Eats"
+    ],
+    "富胖達": [
+      "Foodpanda"
+    ],
+    "FOODPANDA": [
+      "Foodpanda"
+    ],
+    "富邦媒體": [
+      "momo"
+    ],
+    "富邦momo": [
+      "momo"
+    ],
+    "MOMOSHOP": [
+      "momo"
+    ],
+    "網路家庭": [
+      "PChome"
+    ],
+    "PCHOME": [
+      "PChome"
+    ],
+    "蝦皮娛樂電商": [
+      "蝦皮"
+    ],
+    "新加坡商蝦皮": [
+      "蝦皮"
+    ],
+    "SHOPEE": [
+      "蝦皮"
+    ],
+    "酷澎股份有限公司": [
+      "酷澎"
+    ],
+    "COUPANG": [
+      "酷澎"
+    ],
+    "統一生活": [
+      "康是美"
+    ],
+    "統一生活事業": [
+      "康是美"
+    ],
+    "台灣屈臣氏": [
+      "屈臣氏"
+    ],
+    "寶雅國際": [
+      "寶雅"
+    ],
+    "悠旅生活": [
+      "星巴克"
+    ],
+    "STARBUCKS": [
+      "星巴克"
+    ],
+    "宜家家居": [
+      "IKEA"
+    ],
+    "台灣優衣庫": [
+      "UNIQLO"
+    ],
+    "台灣極優": [
+      "GU"
+    ],
+    "台灣無印良品": [
+      "無印良品"
+    ],
+    "MUJI": [
+      "無印良品"
+    ],
+    "台灣麥當勞": [
+      "麥當勞"
+    ],
+    "和德昌": [
+      "麥當勞"
+    ],
+    "富利餐飲": [
+      "肯德基"
+    ],
+    "台灣中油": [
+      "中油直營"
+    ],
+    "國營臺灣鐵路": [
+      "臺鐵"
+    ],
+    "臺灣鐵路": [
+      "臺鐵"
+    ],
+    "台灣高速鐵路": [
+      "高鐵"
+    ],
+    "新加坡商優步": [
+      "Uber（台灣）"
+    ],
+    "優步": [
+      "Uber（台灣）"
+    ],
+    "NETFLIX.COM": [
+      "Netflix"
+    ],
+    "DISNEYPLUS": [
+      "Disney+"
+    ],
+    "OPENAI": [
+      "ChatGPT"
+    ],
+    "CHATGPT": [
+      "ChatGPT"
+    ],
+    "ANTHROPIC": [
+      "Claude"
+    ],
+    "CLAUDE.AI": [
+      "Claude"
+    ],
+    "NOTION.SO": [
+      "Notion"
+    ],
+    "CANVA": [
+      "Canva"
+    ],
+    "APPLE.COM/BILL": [
+      "Apple 媒體服務（App Store、iCloud）"
+    ],
+    "GOOGLE*YOUTUBE": [
+      "YouTube Premium"
+    ],
+    "SPOTIFY": [
+      "Spotify"
     ]
   },
   "planCatalog": [

@@ -1,5 +1,5 @@
 /* Richart 權益聰明切 Pro — Service Worker（支援完整離線查詢與試算） */
-const CACHE_NAME = 'richart-pro-v1.0.0';
+const CACHE_NAME = 'richart-pro-v1.1.0';
 const ASSETS = [
   './',
   './index.html',

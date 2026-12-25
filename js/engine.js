@@ -925,6 +925,253 @@
     };
   }
 
+  // =========================================================================
+  // ---- iPhone 免打字智慧匯入解析器（Apple Pay 捷徑 / LINE 刷卡通知 / Richart 明細截圖 OCR）----
+  // =========================================================================
+
+  // 解析各種金額字串（例如 Apple Pay 捷徑傳來的 "NT$1,580.00"、"$120"、"TWD 390 元"、"1,500"）
+  function parseAmountString(val) {
+    if (typeof val === 'number') return Math.max(0, Math.round(val));
+    const s = String(val || '').normalize('NFKC').trim();
+    if (!s) return 0;
+    const m = s.match(/(?:NT\$|TWD|NTD|\$|臺幣|台幣)?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?/i);
+    if (!m) return 0;
+    const n = Math.round(Number(m[1].replace(/,/g, '')));
+    return Number.isFinite(n) && n > 0 && n <= 999999 ? n : 0;
+  }
+
+  // 從簽單特店名稱或文字識別支付方式（如「連加*50嵐」→ linepay + 50嵐；「台新Pay-全家」→ tspay + 全家）
+  function detectPayAndCleanShop(rawShop, hintPay = '') {
+    let s = String(rawShop || '').normalize('NFKC').trim();
+    let detectedPay = hintPay && PAY_MAP[hintPay] ? hintPay : null;
+
+    const payRules = [
+      { re: /^(?:台新\s*Pay\+|TSPay\+)[\s*\-－_：:]*/i, pay: 'tspayplus' },
+      { re: /[\s(（]*(?:台新\s*Pay\+|TSPay\+)[\s)）]*$/i, pay: 'tspayplus' },
+      { re: /^(?:TWQR|台灣\s*Pay|臺灣\s*Pay)[\s*\-－_：:]*/i, pay: 'twqr' },
+      { re: /[\s(（]*(?:TWQR|台灣\s*Pay|臺灣\s*Pay)[\s)）]*$/i, pay: 'twqr' },
+      { re: /^(?:台新\s*Pay|TSPay)[\s*\-－_：:]*/i, pay: 'tspay' },
+      { re: /[\s(（]*(?:台新\s*Pay|TSPay)[\s)）]*$/i, pay: 'tspay' },
+      { re: /^(?:連加網路|連加|LINE\s*Pay)[\s*\-－_：:]*/i, pay: 'linepay' },
+      { re: /[\s(（]*(?:LINE\s*Pay)[\s)）]*$/i, pay: 'linepay' },
+      { re: /^(?:全盈\+?Pay|全盈支付|全盈|PLUS\s*PAY)[\s*\-－_：:]*/i, pay: 'plus' },
+      { re: /[\s(（]*(?:全盈\+?Pay|全盈)[\s)）]*$/i, pay: 'plus' },
+      { re: /^(?:街口支付|街口電支|街口|JKOPAY|全支付|PX\s*Pay\s*Plus|悠遊付|OPEN\s*錢包|icash\s*Pay)[\s*\-－_：:]*/i, pay: 'other' },
+      { re: /[\s(（]*(?:街口支付|街口|全支付|悠遊付|OPEN\s*錢包)[\s)）]*$/i, pay: 'other' },
+      { re: /[\s(（]*(?:Apple\s*Pay|Google\s*Pay|實體卡|刷卡|信用卡)[\s)）]*$/i, pay: 'card' },
+    ];
+
+    for (const rule of payRules) {
+      if (rule.re.test(s)) {
+        if (!detectedPay) detectedPay = rule.pay;
+        s = s.replace(rule.re, '').trim();
+      }
+    }
+
+    // 清理常見公司尾綴與分店尾綴（保留原始文字供顯示，但幫搜尋引擎更容易對上官方品牌）
+    s = s
+      .replace(/^(?:特店名稱|消費商店|商店名稱|特約商店|交易地點|特店|商店)[\s：:]*/i, '')
+      .replace(/股份有限公司(?:台灣分公司)?|有限公司/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    return { cleanShop: s, detectedPay };
+  }
+
+  // 將解析出的店名對應至規則庫中的最佳商家
+  function resolveImportedMerchant(reg, rawShop, detectedPay, { dateStr, customMap = {} } = {}) {
+    const { cleanShop, detectedPay: payFromShop } = detectPayAndCleanShop(rawShop, detectedPay);
+    const shopText = cleanShop || (payFromShop ? '其他一般店家' : '');
+    if (!shopText) return null;
+
+    // 1. 完全符合或單一別名符合
+    let m = findMerchantExact(reg, shopText, dateStr, customMap);
+
+    // 2. 去掉「-信義店」「台北忠孝門市」等分店後綴再找一次，或走 searchMerchants 高分比對
+    if (!m) {
+      const strippedBranch = shopText.replace(/[\s\-－_]*(?:台北|新北|桃園|台中|台南|高雄|新竹|嘉義|基隆|宜蘭|花蓮|台東|屏東|彰化|南投|雲林|苗栗)?[^\s\-－_]{0,6}(?:門市|分店|旗艦店|概念店|專櫃|餐廳|店)$/u, '').trim();
+      if (strippedBranch && strippedBranch.length >= 2) {
+        m = findMerchantExact(reg, strippedBranch, dateStr, customMap);
+      }
+    }
+
+    if (!m) {
+      const hits = searchMerchants(reg, shopText, { dateStr, customMap, limit: 1 });
+      // 分數 >= 90 代表店名完全包含已知品牌（如「海底撈火鍋信義店」包含「海底撈」，分數約 93；或別名命中 295）
+      if (hits.length && hits[0].score >= 90) {
+        m = hits[0].merchant;
+      }
+    }
+
+    const finalPay = payFromShop || (m && m.defaultPay) || 'card';
+    return {
+      rawShop: String(rawShop || '').trim(),
+      cleanShop: shopText,
+      merchant: m || null,
+      matchedName: m ? m.name : shopText,
+      isKnown: !!m,
+      pay: finalPay,
+    };
+  }
+
+  // 從多行刷卡通知（台新 LINE 官方帳號 / Richart 推播 / Email / 明細截圖原況文字 OCR / 隨手輸入）批次解析多筆消費
+  function parseTransactionsText(reg, rawText, { dateStr, customMap = {} } = {}) {
+    const d = dateStr || todayTaipei();
+    const normText = String(rawText || '')
+      .normalize('NFKC')
+      .replace(/\r\n?/g, '\n');
+
+    if (!normText.trim()) return [];
+
+    const results = [];
+    const pushTx = (rawShop, amt, payHint = '') => {
+      const amount = parseAmountString(amt);
+      if (!(amount > 0)) return false;
+      const resolved = resolveImportedMerchant(reg, rawShop, payHint, { dateStr: d, customMap });
+      if (!resolved || !resolved.matchedName) return false;
+      results.push({
+        rawShop: resolved.rawShop || resolved.cleanShop,
+        name: resolved.matchedName,
+        merchant: resolved.merchant,
+        isKnown: resolved.isKnown,
+        amt: amount,
+        pay: resolved.pay,
+      });
+      return true;
+    };
+
+    // 過濾干擾詞（卡號末四碼、日期時間、系統狀態列與總計列；特別保護 7-11 不被誤判為日期）
+    const stripMeta = line => line
+      .replace(/(?:卡號)?末四碼[\s:：]*\d{4}/g, ' ')
+      .replace(/尾號[\s:：]*\d{4}/g, ' ')
+      .replace(/[(（]\*{0,4}\d{4}[)）]/g, ' ')
+      .replace(/\*{2,}\d{4}/g, ' ')
+      .replace(/\b(?:202\d|11[5-9])[\/\-年]\d{1,2}[\/\-月]\d{1,2}日?/g, ' ')
+      .replace(/\b(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01])\b/g, ' ')
+      .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
+      .trim();
+
+    const IGNORE_LINE_RE = /^(?:刷卡消費通知|消費通知|即時消費|未出帳明細|已出帳明細|帳單明細|消費明細|本期帳單|應繳總額|最低應繳|可用額度|信用額度|累積消費|小計|合計|總計|總金額|交易成功|授權成功|檢視詳情|查看明細|Richart\s*卡|太陽卡|玫瑰卡|@GoGo|FlyGo|\d{1,2}:\d{2}|\d{1,3}%|5G|4G|LTE|[<>＜＞返回關閉]+)$/i;
+
+    // ---- 模式 1：台新單行推播／簡訊句子 ----
+    // 例：「您尾號1234信用卡於12/25 12:30消費NT$120，特店：全家便利商店」
+    // 例：「您的台新信用卡於 海底撈火鍋 消費 NT$1,500」
+    // 例：「台新卡(1234)於2026/12/25消費TWD 65元(連加*50嵐)」
+    const consumedLines = new Set();
+    const rawLines = normText.split('\n').map(l => l.trim()).filter(Boolean);
+
+    rawLines.forEach((line, idx) => {
+      if (/退貨|取消交易|沖正|退款/.test(line)) {
+        consumedLines.add(idx);
+        return;
+      }
+      // 句型 1A：消費 NT$120 ... 特店：XXX 或 (XXX)
+      let m = line.match(/消費(?:金額)?[\s:：]*(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?.*?(?:(?:特店名稱|特店|消費商店|商店)[:：\s]+([^，,。；;\n]+)|[(（]([^)）]{2,40})[)）])/i);
+      if (m) {
+        if (pushTx(m[2] || m[3], m[1])) consumedLines.add(idx);
+        return;
+      }
+      // 句型 1B：於 [店名] (刷卡)?消費 NT$1,500
+      m = line.match(/於\s*([^\s，,。]{2,35}(?:\s+[^\s，,。]{1,20})?)\s*(?:刷卡)?消費[\s:：]*(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)/i);
+      if (m && !/^\d/.test(m[1])) {
+        if (pushTx(m[1], m[2])) consumedLines.add(idx);
+      }
+    });
+
+    // ---- 模式 2：台新 LINE 官方帳號／Email 欄位式區塊（特店名稱 + 消費金額 分屬不同行）----
+    let pendingShop = null;
+    let pendingAmt = null;
+    const flushPendingKV = () => {
+      if (pendingShop && pendingAmt) {
+        pushTx(pendingShop, pendingAmt);
+        pendingShop = null;
+        pendingAmt = null;
+      }
+    };
+
+    rawLines.forEach((line, idx) => {
+      if (consumedLines.has(idx)) return;
+      const shopKV = line.match(/^(?:特店名稱|消費商店|商店名稱|特約商店|交易商店|交易說明|商家名稱|商家)[\s:：]+(.+)$/i);
+      if (shopKV) {
+        if (pendingShop && !pendingAmt) pendingShop = shopKV[1].trim();
+        else {
+          pendingShop = shopKV[1].trim();
+          flushPendingKV();
+        }
+        consumedLines.add(idx);
+        return;
+      }
+      const amtKV = line.match(/^(?:消費金額|交易金額|刷卡金額|台幣金額|臺幣金額|請款金額|金額)[\s:：]*(?:NT\$|TWD|NTD|\$|臺幣|台幣)?\s*([0-9,]+(?:\.\d{1,2})?)\s*元?$/i);
+      if (amtKV) {
+        pendingAmt = amtKV[1];
+        flushPendingKV();
+        consumedLines.add(idx);
+      }
+    });
+
+    // ---- 模式 3 & 4：明細截圖單行／多行（Richart 未出帳明細 OCR）與隨手快打（如「全家 120 台新pay」）----
+    let lastCandidateShop = null;
+    let lastCandidateDistance = 0;
+
+    rawLines.forEach((origLine, idx) => {
+      if (consumedLines.has(idx)) return;
+      if (IGNORE_LINE_RE.test(origLine)) return;
+      if (/^(?:卡別|卡號|消費時間|交易時間|消費日期|交易日期|消費地區|消費國別|授權碼|狀態)[\s:：]/i.test(origLine)) return;
+
+      const cleaned = stripMeta(origLine);
+      if (!cleaned || IGNORE_LINE_RE.test(cleaned)) return;
+
+      // 情況 3A：整行只有純金額（常見於手機明細截圖右欄金額被 OCR 換到下一行，如 "NT$ 1,500"、"$120"、"TWD 390"、"1,500 元"）
+      const pureAmtMatch = cleaned.match(/^(?:(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d{1,2})?\s*元?|([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s*元)$/i);
+      if (pureAmtMatch) {
+        const amtStr = pureAmtMatch[1] || pureAmtMatch[2];
+        if (lastCandidateShop && lastCandidateDistance <= 2) {
+          pushTx(lastCandidateShop, amtStr);
+          lastCandidateShop = null;
+        }
+        return;
+      }
+
+      // 情況 3B：同一行同時有「店名」與「金額」（例如 "全家便利商店 NT$120"、"NT$390 NETFLIX.COM"、"全家 120 台新pay"）
+      // 先嘗試帶有幣別符號的金額
+      let inlineMatch = cleaned.match(/^(.+?)\s+(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?(?:\s+(.+))?$/i);
+      if (inlineMatch) {
+        const shopPart = `${inlineMatch[1]} ${inlineMatch[3] || ''}`.trim();
+        if (pushTx(shopPart, inlineMatch[2])) {
+          lastCandidateShop = null;
+          return;
+        }
+      }
+      // 金額在左、店名在右（例如 "NT$390 NETFLIX.COM"）
+      inlineMatch = cleaned.match(/^(?:NT\$|TWD|NTD|\$)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?\s+(.+)$/i);
+      if (inlineMatch) {
+        if (pushTx(inlineMatch[2], inlineMatch[1])) {
+          lastCandidateShop = null;
+          return;
+        }
+      }
+      // 隨手快打無幣別符號（例如 "全家 120 台新pay"、"7-11 85 台新pay"、"50嵐 65 linepay"）
+      inlineMatch = cleaned.match(/^(\S.*?)\s+([1-9][0-9]{0,5}|[1-9][0-9]{0,2}(?:,[0-9]{3})+)\s*元?(?:\s+(台新\s*Pay\+?|TSPay\+?|TWQR|台灣\s*Pay|LINE\s*Pay|linepay|全盈\+?Pay|街口|全支付|Apple\s*Pay|刷卡|信用卡))?$/i);
+      if (inlineMatch) {
+        const shopPart = `${inlineMatch[1]} ${inlineMatch[3] || ''}`.trim();
+        if (pushTx(shopPart, inlineMatch[2])) {
+          lastCandidateShop = null;
+          return;
+        }
+      }
+
+      // 否則若這行像是一個店家名稱（至少 2 字、不全是數字與符號），暫存起來配對下一行的金額
+      if (cleaned.length >= 2 && cleaned.length <= 45 && !/^[\d\s.,+\-*/%$]+$/.test(cleaned)) {
+        lastCandidateShop = cleaned;
+        lastCandidateDistance = 0;
+      } else if (lastCandidateShop) {
+        lastCandidateDistance++;
+      }
+    });
+
+    return results;
+  }
+
   return {
     PAYS,
     PAY_MAP,
@@ -964,5 +1211,9 @@
     betterPayTip,
     calcDay,
     compareMerchant,
+    parseAmountString,
+    detectPayAndCleanShop,
+    resolveImportedMerchant,
+    parseTransactionsText,
   };
 });

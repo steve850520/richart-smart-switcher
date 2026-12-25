@@ -18,6 +18,9 @@
   let editingFavs = false;
   let lookupTargetName = null;
   let catalogYear = '2026';
+  let importBannerText = '';
+  let pendingParsedTxs = [];
+  let tesseractPromise = null;
 
   const state = loadState();
 
@@ -157,6 +160,8 @@
       .join('');
 
     bindEvents();
+    initShortcutGuideUrls();
+    consumeUrlImports();
     renderAll();
 
     // 背景非同步載入 19,794 筆聯卡小額支付名單（或直接讀取內嵌離線資料）
@@ -408,6 +413,10 @@
         openItemIds.clear();
         renderAll();
       }
+      if (e.target.closest('[data-dismiss-import]')) {
+        importBannerText = '';
+        renderPurchases();
+      }
     });
 
     $('purchaseList').addEventListener('input', e => {
@@ -498,6 +507,235 @@
     $('mobileBarScrollBtn').addEventListener('click', () => {
       $('verdictSidebar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+
+    // ---- 智慧匯入（貼上文字／剪貼簿／截圖 OCR／iPhone 捷徑教學）----
+    $('openPasteModalBtn').addEventListener('click', () => {
+      const p = $('smartImportPanel');
+      p.hidden = !p.hidden;
+      if (!p.hidden) {
+        $('shortcutGuidePanel').hidden = true;
+        $('importTextarea').focus();
+        renderImportPreview();
+      }
+    });
+    $('closeImportPanelBtn').addEventListener('click', () => {
+      $('smartImportPanel').hidden = true;
+    });
+    $('openShortcutGuideBtn').addEventListener('click', () => {
+      const g = $('shortcutGuidePanel');
+      g.hidden = !g.hidden;
+      if (!g.hidden) $('smartImportPanel').hidden = true;
+    });
+    $('closeShortcutGuideBtn').addEventListener('click', () => {
+      $('shortcutGuidePanel').hidden = true;
+    });
+
+    $('shortcutGuidePanel').addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-copy-url]');
+      if (!btn) return;
+      const base = getBaseAppUrl();
+      const url = btn.dataset.copyUrl === 'applepay'
+        ? `${base}?shop=商家名稱&amt=金額數字&pay=card`
+        : `${base}?text=`;
+      try {
+        await navigator.clipboard.writeText(url);
+        const orig = btn.textContent;
+        btn.textContent = '✓ 已複製！';
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      } catch (err) {
+        prompt('請長按複製以下網址範本：', url);
+      }
+    });
+
+    $('readClipboardBtn').addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          $('importTextarea').value = clip;
+          renderImportPreview();
+        } else {
+          alert('剪貼簿目前沒有文字內容，請先複製刷卡通知或明細文字。');
+        }
+      } catch (err) {
+        $('importTextarea').focus();
+        alert('iOS 瀏覽器需要您點一下下方輸入框並按「貼上」。');
+      }
+    });
+
+    $('importTextarea').addEventListener('input', renderImportPreview);
+    $('clearImportTextBtn').addEventListener('click', () => {
+      $('importTextarea').value = '';
+      $('ocrStatusMsg').hidden = true;
+      renderImportPreview();
+    });
+
+    $('confirmImportBtn').addEventListener('click', () => {
+      if (!pendingParsedTxs.length) return;
+      commitImportedTxs(pendingParsedTxs, '智慧匯入');
+      $('importTextarea').value = '';
+      $('ocrStatusMsg').hidden = true;
+      $('smartImportPanel').hidden = true;
+      renderImportPreview();
+    });
+
+    $('ocrImageInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      $('smartImportPanel').hidden = false;
+      $('shortcutGuidePanel').hidden = true;
+      const msgBox = $('ocrStatusMsg');
+      msgBox.hidden = false;
+      msgBox.textContent = '🔍 正在載入繁體中文 OCR 引擎並辨識截圖（首次約需數秒，若設定 iPhone 捷徑可用原生原況文字 0.2 秒完成）…';
+      try {
+        const T = await loadTesseract();
+        const res = await T.recognize(file, 'chi_tra+eng', {
+          logger: m => {
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              msgBox.textContent = `🔍 正在辨識截圖文字… ${Math.round(m.progress * 100)}%`;
+            }
+          },
+        });
+        const text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        if (!text) {
+          msgBox.textContent = '⚠ 未能從圖片辨識出文字，建議改用 iPhone 照片長按「原況文字」複製貼上，或使用「iPhone 捷徑教學」做法 B。';
+          return;
+        }
+        $('importTextarea').value = text;
+        renderImportPreview();
+        msgBox.textContent = pendingParsedTxs.length
+          ? `✓ 截圖辨識完成！共抓出 ${pendingParsedTxs.length} 筆消費，確認無誤請點下方「＋ 匯入消費」（亦可直接微調下方文字）。`
+          : '已辨識出圖片文字，但未偵測到明確的「店名＋金額」格式，您可以在下方文字框微調修正。';
+      } catch (err) {
+        msgBox.textContent = `⚠ 網頁版 OCR 載入失敗（${err.message}）。推薦使用 iPhone 照片直接圈選原況文字複製貼上，或設定 iPhone 捷徑！`;
+      }
+    });
+  }
+
+  function getBaseAppUrl() {
+    if (location.protocol.startsWith('http')) {
+      return `${location.origin}${location.pathname}`;
+    }
+    return 'https://steve850520.github.io/richart-smart-switcher/';
+  }
+
+  function initShortcutGuideUrls() {
+    const base = getBaseAppUrl();
+    $('applePayUrlSample').textContent = `${base}?shop=商家名稱&amt=金額數字&pay=card`;
+    $('ocrUrlSample').textContent = `${base}?text=`;
+  }
+
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tesseractPromise) return tesseractPromise;
+    tesseractPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract 未就緒')));
+      s.onerror = () => {
+        tesseractPromise = null;
+        reject(new Error('無法連線至套件伺服器'));
+      };
+      document.head.appendChild(s);
+    });
+    return tesseractPromise;
+  }
+
+  function renderImportPreview() {
+    const raw = $('importTextarea').value;
+    pendingParsedTxs = E.parseTransactionsText(REG, raw, { dateStr: state.date, customMap: state.custom });
+    const box = $('importPreviewBox');
+    const btn = $('confirmImportBtn');
+    if (!raw.trim()) {
+      box.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = '＋ 匯入消費';
+      return;
+    }
+    if (!pendingParsedTxs.length) {
+      box.innerHTML = '<p class="small" style="color:var(--warn)">尚未偵測到有效的「店家＋金額」，請確認每筆包含店名與數字金額（例如：<code>全家 NT$120</code>）。</p>';
+      btn.disabled = true;
+      btn.textContent = '＋ 匯入消費';
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = `＋ 匯入 ${pendingParsedTxs.length} 筆消費`;
+    const itemsHtml = pendingParsedTxs.map(tx => {
+      const payLabel = E.PAY_MAP[tx.pay] ? E.PAY_MAP[tx.pay].short : '信用卡';
+      const badge = tx.isKnown ? '✓ 已對上通路' : '自訂店家（匯入後可選分類）';
+      const rawHint = tx.rawShop && tx.rawShop !== tx.name ? `<span class="small">（原字：${esc(tx.rawShop)}）</span>` : '';
+      return `<li class="preview-row">
+        <span><b>${esc(tx.name)}</b> ${rawHint} <span class="pill">${esc(payLabel)}</span> <span class="small">${esc(badge)}</span></span>
+        <span class="num" style="color:var(--red-tx)">NT$${tx.amt.toLocaleString('en-US')}</span>
+      </li>`;
+    }).join('');
+    box.innerHTML = `<div class="small" style="margin-bottom:4px">預覽解析結果（共 ${pendingParsedTxs.length} 筆）：</div><ul class="preview-list">${itemsHtml}</ul>`;
+  }
+
+  function commitImportedTxs(txList, sourceName) {
+    if (!txList || !txList.length) return;
+    if (state.example) {
+      state.items = [];
+      state.example = false;
+      openItemIds.clear();
+    }
+    let baseId = Date.now();
+    txList.forEach((tx, idx) => {
+      if (!tx.isKnown && !REG.byName.has(tx.name) && !state.custom[tx.name]) {
+        state.custom[tx.name] = { cat: 'general', needsCat: true };
+      }
+      const id = baseId + idx;
+      state.items.push({
+        id,
+        name: tx.name,
+        amt: tx.amt,
+        pay: E.PAY_MAP[tx.pay] ? tx.pay : 'card',
+      });
+      const m = E.getMerchant(REG, tx.name, state.date, state.custom);
+      if (m.needsCat) openItemIds.add(id);
+    });
+    const summary = txList.slice(0, 3).map(t => `${t.name} NT$${t.amt.toLocaleString('en-US')}`).join('、')
+      + (txList.length > 3 ? ` 等 ${txList.length} 筆` : '');
+    importBannerText = `✅ 已透過${sourceName}自動帶入 ${txList.length} 筆消費（${summary}）！`;
+    renderAll();
+  }
+
+  function consumeUrlImports() {
+    if (!location.search) return;
+    const params = new URLSearchParams(location.search);
+    const shopParam = params.get('shop') || params.get('store') || params.get('merchant') || params.get('add') || params.get('name');
+    const amtParam = params.get('amt') || params.get('amount') || params.get('price');
+    const payParam = params.get('pay') || params.get('payment') || '';
+    const textParam = params.get('text') || params.get('ocr') || params.get('msg');
+
+    const imported = [];
+    if (shopParam && amtParam) {
+      const amount = E.parseAmountString(amtParam);
+      const resolved = E.resolveImportedMerchant(REG, shopParam, payParam, { dateStr: state.date, customMap: state.custom });
+      if (resolved && amount > 0) {
+        imported.push({
+          rawShop: resolved.rawShop,
+          name: resolved.matchedName,
+          isKnown: resolved.isKnown,
+          amt: amount,
+          pay: resolved.pay,
+        });
+      }
+    }
+    if (textParam) {
+      const batch = E.parseTransactionsText(REG, textParam, { dateStr: state.date, customMap: state.custom });
+      imported.push(...batch);
+    }
+
+    if (shopParam || amtParam || textParam) {
+      try {
+        history.replaceState(null, '', location.pathname + location.hash);
+      } catch (e) {}
+    }
+
+    if (imported.length) {
+      commitImportedTxs(imported, 'iPhone 捷徑');
+    }
   }
 
   function switchTab(tabId) {
@@ -795,12 +1033,20 @@
     $('itemCountLabel').textContent = state.items.length ? `（共 ${state.items.length} 筆）` : '';
     $('clearItemsBtn').hidden = !state.items.length;
 
-    $('calcNoticeBox').innerHTML = state.example && state.items.length
-      ? `<div class="alert alert-info">
-          <span>目前顯示的是<b>範例消費</b>，可直接修改金額或清空輸入您今天的實際消費。</span>
-          <button type="button" class="btn btn-sm" data-clear-example>清空範例</button>
-        </div>`
-      : '';
+    let notices = '';
+    if (importBannerText) {
+      notices += `<div class="alert alert-ok">
+        <span>${esc(importBannerText)}</span>
+        <button type="button" class="btn btn-sm" data-dismiss-import>知道了</button>
+      </div>`;
+    }
+    if (state.example && state.items.length) {
+      notices += `<div class="alert alert-info">
+        <span>目前顯示的是<b>範例消費</b>，可直接修改金額、清空，或點上方「📋 貼上通知／文字」匯入今日實際消費。</span>
+        <button type="button" class="btn btn-sm" data-clear-example>清空範例</button>
+      </div>`;
+    }
+    $('calcNoticeBox').innerHTML = notices;
 
     if (!state.items.length) {
       $('purchaseList').innerHTML = '<p class="muted" style="padding:16px 0;text-align:center">今天還沒有消費紀錄，請從上方搜尋店家或點選「常用店家捷徑」加入。</p>';

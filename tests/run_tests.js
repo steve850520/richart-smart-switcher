@@ -214,5 +214,52 @@ test('日韓跨境台新Pay+：日本 LAWSON 切 Pay著刷享 3.8% 並附帶免 
   assert.ok(cmp.sureBest.primary.cell.perk.includes('1.5%'));
 });
 
+// 9. iPhone 免打字智慧匯入解析器測試
+test('iPhone Apple Pay 金額字串解析：支援 NT$1,580.00、$120、TWD 390 元', () => {
+  assert.strictEqual(E.parseAmountString('NT$1,580.00'), 1580);
+  assert.strictEqual(E.parseAmountString('$120'), 120);
+  assert.strictEqual(E.parseAmountString('TWD 390 元'), 390);
+});
+
+test('智慧文字解析：支援台新 LINE 欄位通知、單行推播、Richart 截圖多行 OCR、連加*／優食台灣／7-11 並排除退貨與末四碼干擾', () => {
+  const sample = [
+    '刷卡消費通知',
+    '卡別：Richart卡(末四碼8899)',
+    '消費時間：2026/12/25 12:15',
+    '消費金額：NT$1,580',
+    '特店名稱：海底撈火鍋信義店',
+    '',
+    '您尾號8899信用卡於12/25 14:20消費NT$120，特店：台新Pay-全家便利商店',
+    '台新卡(8899)於2026/12/25消費TWD 65元(連加*50嵐)',
+    '您尾號8899信用卡退貨NT$200，特店：蝦皮',
+    '',
+    '12/25',
+    '優食台灣股份有限公司',
+    'NT$ 320',
+    '',
+    '富邦媒體科技 $1,990',
+    '7-11 85 台新pay',
+  ].join('\n');
+
+  const parsed = E.parseTransactionsText(reg, sample, { dateStr: '2026-12-25' });
+  assert.strictEqual(parsed.length, 6);
+
+  const byMatch = Object.fromEntries(parsed.map(x => [x.name, x]));
+  assert.strictEqual(byMatch['海底撈'].amt, 1580);
+  assert.strictEqual(byMatch['海底撈'].pay, 'card');
+
+  assert.strictEqual(byMatch['全家'].amt, 120);
+  assert.strictEqual(byMatch['全家'].pay, 'tspay');
+
+  assert.strictEqual(byMatch['50嵐'].amt, 65);
+  assert.strictEqual(byMatch['50嵐'].pay, 'linepay');
+
+  assert.strictEqual(byMatch['Uber Eats'].amt, 320);
+  assert.strictEqual(byMatch['momo'].amt, 1990);
+
+  assert.strictEqual(byMatch['7-11'].amt, 85);
+  assert.strictEqual(byMatch['7-11'].pay, 'tspay');
+});
+
 console.log(`\n=== 測試結果：通過 ${pass} / ${pass + fail} 項 ===`);
 if (fail > 0) process.exit(1);
