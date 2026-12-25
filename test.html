@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Richart 權益聰明切 Pro — 瀏覽器驗收測試</title>
+  <style>
+    body { max-width: 880px; margin: 0 auto; padding: 20px; font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif; }
+    .pass { color: #146C43; font-weight: 700; }
+    .fail { color: #C20B16; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    td { padding: 8px; border-top: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>Richart 權益聰明切 Pro — 自動化驗收測試</h1>
+  <p id="summary">執行中…</p>
+  <table id="results"></table>
+  <script src="js/engine.js"></script>
+  <script>
+  (async () => {
+    const E = window.RichartEngine;
+    const [rules, cal, ncccRaw] = await Promise.all([
+      fetch('data/rules.json').then(r => r.json()),
+      fetch('data/holidays.json').then(r => r.json()),
+      fetch('data/nccc.json').then(r => r.json()),
+    ]);
+    const reg = E.createRegistry(rules, cal);
+    const nccc = E.prepareNccc(ncccRaw);
+    const mkCtx = (date, o = {}) => Object.assign({ date, holiday: E.holidayInfo(cal, date).holiday, lv2: true, lp: false, currentPlan: 'pay' }, o);
+
+    const tests = [
+      ['全家 + 台新Pay → Pay著刷 3.8%、刷卡 0%', () => {
+        const m = E.getMerchant(reg, '全家', '2026-10-06');
+        if (E.evaluate(reg, m, 'tspay', 'pay', mkCtx('2026-10-06')).sure.rate !== 3.8) throw new Error('應為 3.8%');
+        if (E.evaluate(reg, m, 'card', 'pay', mkCtx('2026-10-06')).sure.rate !== 0) throw new Error('刷卡應為 0%');
+      }],
+      ['麥當勞：刷卡 0%（聯卡小額）、TWQR + Pay著刷 3.8%', () => {
+        const m = E.getMerchant(reg, '麥當勞', '2026-10-06');
+        if (E.evaluate(reg, m, 'card', 'food', mkCtx('2026-10-06')).sure.rate !== 0) throw new Error('刷卡應為 0%');
+        if (E.evaluate(reg, m, 'twqr', 'pay', mkCtx('2026-10-06')).sure.rate !== 3.8) throw new Error('TWQR 應為 3.8%');
+      }],
+      ['逐筆無條件捨去：NT$65 × 3.3% = 2 點', () => {
+        if (E.points(65, 3.3) !== 2) throw new Error('應為 2 點');
+      }],
+      ['2027 Q1 Chill刷 2.0：壽司郎自動升為 10%', () => {
+        if (E.compareMerchant(reg, '壽司郎', mkCtx('2027-01-15')).sureBest.rate !== 10) throw new Error('應為 10%');
+      }],
+      ['目前方案免切換：蝦皮目前在數趣刷 → stay 不用切', () => {
+        const res = E.calcDay(reg, [{ name: '蝦皮', amt: 1000, pay: 'card' }], mkCtx('2026-10-06', { currentPlan: 'digi' }));
+        if (res.verdict !== 'stay') throw new Error('應為 stay');
+      }],
+      ['NCCC 聯卡小額名單成功載入（19,794 間分店）', () => {
+        if (nccc.totalBranches < 19000) throw new Error('分店數異常');
+      }],
+    ];
+
+    let fail = 0;
+    const rows = tests.map(([name, fn]) => {
+      try { fn(); return `<tr><td class="pass">✓</td><td>${name}</td></tr>`; }
+      catch (e) { fail++; return `<tr><td class="fail">✗</td><td>${name}：${e.message}</td></tr>`; }
+    });
+    document.getElementById('results').innerHTML = rows.join('');
+    document.getElementById('summary').innerHTML = fail
+      ? `<span class="fail">失敗 ${fail} 項</span>`
+      : `<span class="pass">全部通過（${tests.length} / ${tests.length}）</span>`;
+  })();
+  </script>
+</body>
+</html>

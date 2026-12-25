@@ -1,0 +1,2732 @@
+{
+  "_about": "台新 Richart 卡整合優化版規則資料庫（融合 Xuancissus/richart-point-switcher 與 shuadui/shuadui.github.io）",
+  "version": "2026.12.25-unified",
+  "checked": "2026/12/24",
+  "period": {
+    "start": "2026-07-01",
+    "end": "2027-12-31"
+  },
+  "commonRules": {
+    "eligibility": "活動期間內成功設定台新帳戶扣繳台新信用卡帳款，次期帳單結帳後始享指定通路加碼回饋",
+    "bonus_cap": "各權益方案適用加碼回饋之消費金額，以持卡人之永久信用額度加計 NT$30 萬為限（實際可刷卡金額仍依信用額度為準）",
+    "switching": "回饋方案每日限轉換一次，轉換後當日即生效；每日 00:00–23:59 之消費依轉換後最終方案計算回饋",
+    "multi_card": "同持多張 Richart 卡或大買家聯名卡將一併轉換，同一正卡人當日僅能適用擇一方案",
+    "exclusions": "如屬不回饋項目（詳參官網說明）將不提供回饋，例如四大超商、繳稅費等",
+    "full_terms": "完整注意事項詳台新官網"
+  },
+  "rates": {
+    "base": 0.3,
+    "level1Cap": 1.3,
+    "payTaishin": 3.8,
+    "payWallet": 2.3,
+    "holiday": 2,
+    "coupon": 1.5
+  },
+  "coupon": {
+    "start": "2026-07-01",
+    "end": "2026-12-31",
+    "cap": 500,
+    "later": [
+      {
+        "start": "2027-01-01",
+        "end": "2027-03-31",
+        "rate": 0.7,
+        "cap": 300
+      }
+    ]
+  },
+  "payAdded": {
+    "plus": "2026-07-08"
+  },
+  "channelPay": {
+    "card": "yes",
+    "tspay": "yes",
+    "twqr": "yes",
+    "tspayplus": "yes",
+    "linepay": "no",
+    "plus": "no",
+    "other": "no"
+  },
+  "texts": {
+    "chill": "Chill刷限獨立店或官網；在百貨、momo、外送平台購買不算，透過 Uber Eats 或蝦皮只有 3.3%。Chill刷開放切換到 2027/3/31，2027/1/1 起換成新的通路名單。"
+  },
+  "nccc": {
+    "asOf": "2026/11/30"
+  },
+  "renamed": {
+    "可不可熟成紅茶": "可不可熟成茶行"
+  },
+  "plans": [
+    {
+      "id": "chill",
+      "name": "Chill刷",
+      "open": [
+        "2026-07-08",
+        "2027-03-31"
+      ]
+    },
+    {
+      "id": "pay",
+      "name": "Pay著刷"
+    },
+    {
+      "id": "daily",
+      "name": "天天刷"
+    },
+    {
+      "id": "big",
+      "name": "大筆刷"
+    },
+    {
+      "id": "food",
+      "name": "好饗刷"
+    },
+    {
+      "id": "digi",
+      "name": "數趣刷"
+    },
+    {
+      "id": "travel",
+      "name": "玩旅刷"
+    },
+    {
+      "id": "holiday",
+      "name": "假日刷"
+    }
+  ],
+  "chillSeasons": [
+    {
+      "start": "2027-01-01",
+      "end": "2027-03-31",
+      "rates": {
+        "5": [
+          "WEVERSE",
+          "K-MONSTAR",
+          "微樂客",
+          "五大唱片",
+          "仙女樹",
+          "FANME",
+          "NOL",
+          "巴哈姆特",
+          "BOOK WALKER",
+          "Animate",
+          "樂天KOBO",
+          "Readmoo讀墨",
+          "Netflix",
+          "Disney+",
+          "愛爾達",
+          "寵物公園",
+          "魚中魚寵物水族",
+          "東森寵物雲",
+          "汪喵星球",
+          "怪獸部落",
+          "寵物好事",
+          "寵物樂園",
+          "好好生醫",
+          "POPCARE好在乎",
+          "營養師輕食",
+          "VITABOX",
+          "MYPROTEIN",
+          "UrMart優馬選品",
+          "Anytime Fitness",
+          "健身工廠",
+          "World Gym",
+          "超核心 Hypercore",
+          "KX PILATES",
+          "虎鐵健身",
+          "17FIT",
+          "Adidas",
+          "New Balance",
+          "Nike",
+          "lululemon",
+          "Pinkoi",
+          "HAY",
+          "瑪黑家居",
+          "眠豆腐",
+          "UR LIVING"
+        ],
+        "10": [
+          "詹記麻辣火鍋",
+          "萬客什鍋",
+          "海底撈",
+          "屋馬燒肉",
+          "茶六燒肉堂",
+          "新村站著吃",
+          "燒肉政宗",
+          "碳佐麻里",
+          "雞湯大叔",
+          "gonna共樂遊",
+          "BRUN 不然",
+          "The Antipodean",
+          "貳樓",
+          "樂子 the Diner",
+          "Fake Sober",
+          "Draft Land",
+          "臺虎精釀",
+          "ABV系列",
+          "Bar TCRC",
+          "Bar Home",
+          "Phowa",
+          "MOONROCK",
+          "台灣代駕",
+          "Motodomo 愛車管家",
+          "50嵐",
+          "得正",
+          "五桐號",
+          "龜記",
+          "UG TEA",
+          "叮哥茶飲",
+          "可不可熟成茶行",
+          "一沐日",
+          "大茗本位製茶堂",
+          "青山",
+          "季緣",
+          "路易莎",
+          "CAFE!N",
+          "%Arabica",
+          "COMPOSE COFFEE",
+          "万茶川",
+          "平安京茶事",
+          "Aki Matcha Bar",
+          "Orii Matcha",
+          "Naka Matcha",
+          "壽司郎",
+          "藏壽司",
+          "起家雞",
+          "bb.q CHICKEN",
+          "橋村炸雞",
+          "The Slice Shop"
+        ],
+        "3.3": [
+          "DJI",
+          "Insta360",
+          "蝦皮",
+          "酷澎",
+          "Uber Eats"
+        ]
+      },
+      "food": [
+        "茶之魔手",
+        "八曜和茶"
+      ],
+      "offNote": "2027/1/1 起不在 Chill刷名單上。",
+      "ncccKeys": {
+        "可不可熟成茶行": "可不可"
+      },
+      "notes": {
+        "可不可熟成茶行": "原名「可不可熟成紅茶」，2026 年 3 月改名。"
+      }
+    }
+  ],
+  "aliases": {
+    "711": [
+      "7-11"
+    ],
+    "家樂福": [
+      "萬家福",
+      "樂家康"
+    ],
+    "Carrefour": [
+      "萬家福",
+      "樂家康"
+    ],
+    "小七": [
+      "7-11"
+    ],
+    "7-ELEVEN": [
+      "7-11"
+    ],
+    "統一超商": [
+      "7-11"
+    ],
+    "FamilyMart": [
+      "全家"
+    ],
+    "唐吉訶德": [
+      "唐吉軻德"
+    ],
+    "驚安的殿堂": [
+      "唐吉軻德"
+    ],
+    "DON DON DONKI": [
+      "唐吉軻德"
+    ],
+    "Coupang": [
+      "酷澎"
+    ],
+    "SKM": [
+      "新光三越"
+    ],
+    "台鐵": [
+      "臺鐵"
+    ],
+    "三井": [
+      "MITSUI OUTLET PARK",
+      "LaLaport"
+    ],
+    "AirAsia": [
+      "亞洲航空"
+    ],
+    "Jetstar": [
+      "捷星航空"
+    ],
+    "Peach": [
+      "樂桃航空"
+    ],
+    "Scoot": [
+      "酷航"
+    ],
+    "China Airlines": [
+      "中華航空"
+    ],
+    "EVA Air": [
+      "長榮航空"
+    ],
+    "STARLUX": [
+      "星宇航空"
+    ],
+    "Switch": [
+      "Nintendo"
+    ],
+    "PS5": [
+      "PlayStation"
+    ],
+    "McDonald's": [
+      "麥當勞"
+    ],
+    "麥當當": [
+      "麥當勞"
+    ],
+    "Hi-Life": [
+      "萊爾富"
+    ],
+    "OK mart": [
+      "OK超商"
+    ],
+    "繳稅": [
+      "水電瓦斯、電信代扣、繳稅、規費"
+    ],
+    "稅費": [
+      "繳稅費"
+    ],
+    "家樂福超市": [
+      "樂家康"
+    ],
+    "家樂福量販": [
+      "萬家福"
+    ],
+    "全家便利商店": [
+      "全家"
+    ],
+    "全聯": [
+      "全聯福利中心",
+      "大全聯"
+    ],
+    "PX Mart": [
+      "全聯福利中心"
+    ],
+    "大潤發": [
+      "大全聯"
+    ],
+    "DONKI": [
+      "唐吉軻德"
+    ],
+    "skm pay": [
+      "新光三越"
+    ],
+    "火車": [
+      "臺鐵"
+    ],
+    "THSR": [
+      "高鐵"
+    ],
+    "台灣高鐵": [
+      "高鐵"
+    ],
+    "三井Outlet": [
+      "MITSUI OUTLET PARK"
+    ],
+    "誠品線上": [
+      "誠品生活"
+    ],
+    "華航": [
+      "中華航空"
+    ],
+    "長榮": [
+      "長榮航空"
+    ],
+    "星宇": [
+      "星宇航空"
+    ],
+    "虎航": [
+      "台灣虎航"
+    ],
+    "日航": [
+      "日本航空"
+    ],
+    "JAL": [
+      "日本航空"
+    ],
+    "新航": [
+      "新加坡航空"
+    ],
+    "任天堂": [
+      "Nintendo"
+    ],
+    "PSN": [
+      "PlayStation"
+    ],
+    "KFC": [
+      "肯德基"
+    ],
+    "車麻吉": [
+      "Autopass（車麻吉）"
+    ],
+    "Autopass": [
+      "Autopass（車麻吉）"
+    ],
+    "兩廳院": [
+      "OPENTIX"
+    ],
+    "OPENTIX兩廳院文化生活": [
+      "OPENTIX"
+    ],
+    "王品瘋Pay": [
+      "王品集團（王品瘋Pay）"
+    ],
+    "Apple直營": [
+      "Apple 直營（含官網）"
+    ],
+    "Apple官網": [
+      "Apple 直營（含官網）"
+    ],
+    "App Store": [
+      "Apple 媒體服務（App Store、iCloud）"
+    ],
+    "iCloud": [
+      "Apple 媒體服務（App Store、iCloud）"
+    ],
+    "可不可": [
+      "可不可熟成茶行"
+    ],
+    "可不可熟成紅茶": [
+      "可不可熟成茶行"
+    ],
+    "Uber台灣": [
+      "Uber（台灣）"
+    ],
+    "Uber海外": [
+      "Uber（海外）"
+    ],
+    "君悅": [
+      "台北君悅酒店"
+    ],
+    "寒沐": [
+      "礁溪寒沐酒店"
+    ],
+    "萬豪": [
+      "台灣萬豪國際集團旗下飯店"
+    ],
+    "煙波": [
+      "煙波國際觀光集團"
+    ],
+    "晶華": [
+      "晶華國際酒店集團"
+    ],
+    "北捷": [
+      "台北捷運（感應支付）"
+    ],
+    "繳稅費": [
+      "水電瓦斯、電信代扣、繳稅、規費"
+    ]
+  },
+  "planCatalog": [
+    {
+      "name": "Pay著刷",
+      "max_rate_pct": 3.8,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "note": "以綁定之行動支付付款即適用；列出的店家為官方舉例",
+      "channels": [
+        {
+          "name": "台新Pay 綁定支付",
+          "rate_pct": 3.8,
+          "stores": [
+            "全家",
+            "7-11",
+            "新光三越",
+            "Richart Mart",
+            "康是美",
+            "IKEA",
+            "NET"
+          ],
+          "stores_complete": false,
+          "note": "詳見台新Pay官網"
+        },
+        {
+          "name": "台新Pay 綁定支付(TWQR、台灣Pay)",
+          "rate_pct": 3.8,
+          "stores": [
+            "神腦",
+            "燦坤",
+            "全國電子",
+            "麥當勞",
+            "美廉社",
+            "大樹藥局"
+          ],
+          "stores_complete": false,
+          "note": "詳見台灣Pay場域"
+        },
+        {
+          "name": "台新Pay+ 綁定支付",
+          "rate_pct": 3.8,
+          "stores": [
+            "LAWSON(日本)",
+            "BicCamera(日本)",
+            "GS25(韓國)",
+            "DAISO(韓國)"
+          ],
+          "stores_complete": false,
+          "perk": "日韓交易再享免 1.5% 國外交易手續費",
+          "note": "詳見台新Pay+官網"
+        },
+        {
+          "name": "LINE Pay 綁定支付",
+          "rate_pct": 2.3
+        },
+        {
+          "name": "全盈+Pay 綁定支付",
+          "rate_pct": 2.3,
+          "added": {
+            "全盈+Pay": "2026-07-08"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chill刷",
+      "max_rate_pct": 10,
+      "period": {
+        "start": "2026-07-08",
+        "end": "2026-12-31"
+      },
+      "tagline": "懂你的快樂人格！",
+      "channels": [
+        {
+          "theme": "瘋聚會",
+          "name": "歡聚微醺",
+          "rate_pct": 10,
+          "stores": [
+            "詹記麻辣火鍋",
+            "萬客什鍋",
+            "海底撈",
+            "屋馬燒肉",
+            "茶六燒肉堂",
+            "新村站著吃",
+            "燒肉政宗",
+            "碳佐麻里",
+            "雞湯大叔",
+            "gonna共樂遊",
+            "BRUN不然",
+            "CAFE ACME",
+            "The Antipodean",
+            "貳樓",
+            "樂子 the Diner",
+            "Fake Sober",
+            "Draft Land",
+            "臺虎精釀(含啜飲室)",
+            "ABV系列",
+            "Bar TCRC",
+            "Bar Home",
+            "Phowa",
+            "MOONROCK",
+            "台灣代駕",
+            "Motodomo 愛車管家"
+          ],
+          "added": {
+            "台灣代駕": "2026-10-01",
+            "Motodomo 愛車管家": "2026-10-01"
+          }
+        },
+        {
+          "theme": "瘋聚會",
+          "name": "日常續命",
+          "rate_pct": 10,
+          "stores": [
+            "50嵐",
+            "得正",
+            "五桐號",
+            "龜記",
+            "UG TEA",
+            "叮哥茶飲",
+            "CAFE!N",
+            "%Arabica",
+            "COMPOSE COFFEE"
+          ]
+        },
+        {
+          "theme": "瘋聚會",
+          "name": "約會犒賞",
+          "rate_pct": 5,
+          "stores": [
+            "饗饗 INPARADISE",
+            "NAGOMI"
+          ]
+        },
+        {
+          "theme": "沉浸娛樂",
+          "name": "應援追星",
+          "rate_pct": 5,
+          "stores": [
+            "WEVERSE",
+            "K-MONSTAR",
+            "微樂客",
+            "五大唱片",
+            "仙女樹",
+            "FANME",
+            "NOL"
+          ]
+        },
+        {
+          "theme": "沉浸娛樂",
+          "name": "熬夜追更",
+          "rate_pct": 5,
+          "stores": [
+            "巴哈姆特",
+            "BOOK WALKER",
+            "Animate",
+            "樂天KOBO",
+            "Readmoo讀墨",
+            "Netflix",
+            "Disney+",
+            "愛爾達"
+          ]
+        },
+        {
+          "theme": "沉浸娛樂",
+          "name": "數位外掛",
+          "rate_pct": 5,
+          "stores": [
+            "Pinkoi"
+          ],
+          "added": {
+            "Pinkoi": "2026-10-01"
+          }
+        },
+        {
+          "theme": "沉浸娛樂",
+          "name": "數位外掛",
+          "rate_pct": 3.3,
+          "stores": [
+            "Apple 直營(含官網)",
+            "Studio A",
+            "DJI",
+            "Insta360",
+            "GoPro",
+            "蝦皮",
+            "淘寶",
+            "酷澎",
+            "Uber Eats"
+          ]
+        },
+        {
+          "theme": "獨自升級",
+          "name": "營養補給",
+          "rate_pct": 5,
+          "stores": [
+            "好好生醫",
+            "POPCARE好在乎",
+            "營養師輕食",
+            "VITABOX",
+            "MYPROTEIN",
+            "UrMart 優馬選品"
+          ]
+        },
+        {
+          "theme": "獨自升級",
+          "name": "體態養成",
+          "rate_pct": 5,
+          "stores": [
+            "Anytime Fitness",
+            "健身工廠",
+            "World Gym",
+            "超核心 Hypercore",
+            "KX PILATES",
+            "虎鐵健身 X 器械皮拉提斯",
+            "17FIT"
+          ]
+        },
+        {
+          "theme": "獨自升級",
+          "name": "運動品牌",
+          "rate_pct": 5,
+          "stores": [
+            "Adidas",
+            "New Balance",
+            "PUMA",
+            "Onitsuka Tiger",
+            "Nike",
+            "HOKA",
+            "Salomon",
+            "lululemon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "天天刷",
+      "max_rate_pct": 3.3,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "日常採買",
+          "rate_pct": 3.3,
+          "stores": [
+            "全家",
+            "7-11",
+            "萬家福",
+            "樂家康",
+            "大買家",
+            "唐吉軻德",
+            "LOPIA",
+            "智生活"
+          ],
+          "note": "全家、7-11 兩大超商限台新Pay；萬家福／樂家康即原家樂福量販／超市",
+          "added": {
+            "智生活": "2026-07-08"
+          }
+        },
+        {
+          "name": "通勤交通",
+          "rate_pct": 3.3,
+          "stores": [
+            "臺鐵",
+            "高鐵",
+            "台灣大車隊",
+            "LINEGO",
+            "Yoxi",
+            "Uber",
+            "台灣Bolt"
+          ]
+        },
+        {
+          "name": "加油充電",
+          "rate_pct": 3.3,
+          "stores": [
+            "中油直營",
+            "全國加油",
+            "全國特急電",
+            "源點EVOASIS",
+            "華城電能EVALUE",
+            "USPACE",
+            "Autopass(車麻吉)"
+          ]
+        },
+        {
+          "name": "藥妝藥局",
+          "rate_pct": 3.3,
+          "stores": [
+            "寶雅",
+            "康是美",
+            "屈臣氏",
+            "杏一醫療",
+            "大樹藥局",
+            "丁丁藥局",
+            "佑全保健藥妝",
+            "健康人生藥局"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "大筆刷",
+      "max_rate_pct": 3.3,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "指定百貨",
+          "rate_pct": 3.3,
+          "stores": [
+            "新光三越(含skm pay)",
+            "遠東百貨",
+            "遠東SOGO",
+            "漢神巨蛋",
+            "漢神百貨",
+            "漢神洲際",
+            "微風",
+            "台北101",
+            "遠東巨城",
+            "廣三SOGO",
+            "南紡購物中心",
+            "誠品生活(含誠品線上)",
+            "京站",
+            "三創生活",
+            "夢時代",
+            "統一時代(含DREAM PLAZA)",
+            "中友百貨",
+            "Mitsui Shopping Park LaLaport(南港/台中)"
+          ]
+        },
+        {
+          "name": "指定Outlet",
+          "rate_pct": 3.3,
+          "stores": [
+            "MITSUI OUTLET PARK(林口/台中港/台南)",
+            "華泰名品城",
+            "SKM Park Outlets"
+          ]
+        },
+        {
+          "name": "居家裝修",
+          "rate_pct": 3.3,
+          "stores": [
+            "IKEA",
+            "特力屋",
+            "HOLA",
+            "宜得利",
+            "瑪黑家居"
+          ]
+        },
+        {
+          "name": "時尚品味",
+          "rate_pct": 3.3,
+          "stores": [
+            "UNIQLO",
+            "GU",
+            "ZARA",
+            "NET",
+            "lululemon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "好饗刷",
+      "max_rate_pct": 3.3,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "全臺餐飲、王品瘋Pay",
+          "rate_pct": 3.3,
+          "scope": "全臺餐飲(不含餐券)",
+          "stores": [
+            "王品瘋Pay"
+          ]
+        },
+        {
+          "name": "外送平台",
+          "rate_pct": 3.3,
+          "stores": [
+            "Uber Eats",
+            "Foodpanda"
+          ]
+        },
+        {
+          "name": "購票娛樂",
+          "rate_pct": 3.3,
+          "stores": [
+            "拓元售票",
+            "KKTIX",
+            "年代售票",
+            "寬宏售票",
+            "OPENTIX兩廳院文化生活",
+            "FunNow"
+          ]
+        },
+        {
+          "name": "指定飯店",
+          "rate_pct": 3.3,
+          "stores": [
+            "晶華國際酒店集團",
+            "雲朗觀光",
+            "台灣萬豪國際集團旗下飯店",
+            "煙波國際觀光集團",
+            "老爺酒店集團",
+            "福華集團",
+            "漢來飯店事業群",
+            "台北君悅酒店",
+            "高雄洲際酒店",
+            "臺中勤美洲際酒店",
+            "礁溪寒沐酒店"
+          ],
+          "note": "不含餐券、住宿券等票券；適用加碼飯店詳注意事項"
+        },
+        {
+          "name": "指定KTV",
+          "rate_pct": 3.3,
+          "stores": [
+            "錢櫃",
+            "好樂迪",
+            "ONCOR",
+            "sing!go",
+            "享溫馨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "數趣刷",
+      "max_rate_pct": 3.3,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "網購平台",
+          "rate_pct": 3.3,
+          "stores": [
+            "蝦皮",
+            "momo",
+            "酷澎(Coupang)",
+            "PChome",
+            "淘寶",
+            "Amazon",
+            "東森",
+            "博客來",
+            "Richart Mart",
+            "PayEasy",
+            "iHerb",
+            "SHEIN",
+            "Farfetch",
+            "Olive Young"
+          ]
+        },
+        {
+          "name": "線上課程",
+          "rate_pct": 3.3,
+          "stores": [
+            "知識衛星",
+            "Amazing Talker",
+            "Tutor ABC",
+            "Hahow",
+            "PressPlay"
+          ]
+        },
+        {
+          "name": "遊戲影音",
+          "rate_pct": 3.3,
+          "stores": [
+            "MyCard",
+            "遊戲橘子",
+            "Steam",
+            "PlayStation",
+            "Nintendo",
+            "Netflix",
+            "Disney+"
+          ]
+        },
+        {
+          "name": "AI服務",
+          "rate_pct": 3.3,
+          "stores": [
+            "ChatGPT",
+            "Notion",
+            "Canva",
+            "Perplexity",
+            "Claude"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "玩旅刷",
+      "max_rate_pct": 3.3,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "海外消費",
+          "rate_pct": 3.3,
+          "scope": "海外消費(含實體及線上、歐洲國家交易)"
+        },
+        {
+          "name": "海外交通/網路",
+          "rate_pct": 3.3,
+          "stores": [
+            "Uber",
+            "Grab",
+            "SUICA",
+            "ICOCA",
+            "PASMO",
+            "WOWPASS",
+            "AIRSIM"
+          ]
+        },
+        {
+          "name": "航空公司",
+          "rate_pct": 3.3,
+          "stores": [
+            "中華航空",
+            "長榮航空",
+            "星宇航空",
+            "台灣虎航",
+            "國泰航空",
+            "華信航空",
+            "立榮航空",
+            "樂桃航空",
+            "阿聯酋航空",
+            "亞洲航空",
+            "酷航",
+            "捷星航空",
+            "新加坡航空",
+            "日本航空",
+            "越捷航空"
+          ]
+        },
+        {
+          "name": "訂房平台",
+          "rate_pct": 3.3,
+          "stores": [
+            "Klook",
+            "KKday",
+            "Agoda",
+            "Booking.com",
+            "Trip.com",
+            "Airbnb",
+            "Hotels.com",
+            "Expedia"
+          ]
+        },
+        {
+          "name": "旅行社",
+          "rate_pct": 3.3,
+          "stores": [
+            "雄獅旅遊",
+            "易遊網",
+            "東南旅遊",
+            "可樂旅遊",
+            "長汎假期",
+            "五福旅遊",
+            "喜鴻假期",
+            "易飛旅遊",
+            "燦星旅遊",
+            "加利利旅行社",
+            "鳳凰國際旅行社",
+            "山富旅遊",
+            "行健旅遊"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "假日刷",
+      "max_rate_pct": 2,
+      "period": {
+        "start": "2026-07-01",
+        "end": "2027-12-31"
+      },
+      "channels": [
+        {
+          "name": "節假日不限通路",
+          "rate_pct": 2,
+          "scope": "國內節假日不限通路(含保費)，含 LINE Pay 綁定支付",
+          "note": "節假日依行政院人事行政總處公告之國定例假日為準(不含天災假)；不回饋項目如四大超商、繳稅費等不適用"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stores",
+      "items": [
+        {
+          "names": [
+            "7-11",
+            "全家"
+          ],
+          "group": "cvs",
+          "excluded": true,
+          "except": {
+            "pay": {
+              "tspay": 3.8
+            },
+            "daily": {
+              "tspay": 3.3
+            }
+          },
+          "defaultPay": "tspay",
+          "kw": "711 seven 小七 familymart 超商",
+          "exWhy": "便利商店只有用台新Pay付款才有回饋",
+          "note": "只有用台新Pay付款才有回饋，實體卡、LINE Pay、OPEN錢包、My FamiPay 都是 0。台新Pay在超商單筆上限 NT$3,000；代收代繳、禮物卡、儲值、菸品不回饋。"
+        },
+        {
+          "names": [
+            "萊爾富",
+            "OK超商"
+          ],
+          "group": "cvs",
+          "excluded": true,
+          "kw": "hilife 超商",
+          "exWhy": "便利商店屬不回饋項目",
+          "note": "任何方案、任何付款方式都沒有回饋。"
+        },
+        {
+          "names": [
+            "全聯福利中心",
+            "大全聯"
+          ],
+          "group": "daily",
+          "excluded": true,
+          "kw": "pxmart 超市 px go 線上購物",
+          "exWhy": "全聯／大全聯屬不回饋項目",
+          "note": "任何方案、任何付款方式都沒有回饋，線上購物也一樣。"
+        },
+        {
+          "names": [
+            "一般餐廳（實體店）"
+          ],
+          "group": "food",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "餐廳 吃飯 小吃 restaurant 聚餐",
+          "note": "好饗刷以刷卡簽單的行業別判斷（餐廳 MCC 5811–5814），不看發票店名。百貨、商場、飯店、酒吧、KTV 裡的餐廳，或透過外送平台點餐，不算好饗刷。用台新Pay（TWQR）付款切 Pay著刷可拿 3.8%。"
+        },
+        {
+          "names": [
+            "麥當勞"
+          ],
+          "group": "food",
+          "excluded": true,
+          "except": {
+            "pay": {
+              "twqr": 3.8
+            }
+          },
+          "defaultPay": "twqr",
+          "kw": "mcdonald 速食",
+          "exWhy": "刷卡走聯合信用卡中心小額支付，屬不回饋項目",
+          "note": "實體卡不回饋。官網把麥當勞列為台新Pay（TWQR）場域，切 Pay著刷用 TWQR 付款可拿 3.8%。"
+        },
+        {
+          "names": [
+            "肯德基"
+          ],
+          "group": "food",
+          "excluded": true,
+          "kw": "kfc 速食 炸雞",
+          "exWhy": "官網舉例：透過聯合信用卡中心小額支付收款的連鎖速食店不回饋"
+        },
+        {
+          "names": [
+            "王品集團（王品瘋Pay）"
+          ],
+          "group": "food",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "王品 西堤 陶板屋 瘋pay",
+          "note": "官網列「王品瘋Pay」為好饗刷通路。"
+        },
+        {
+          "names": [
+            "Uber Eats"
+          ],
+          "group": "food",
+          "plans": {
+            "food": 3.3,
+            "chill": 3.3
+          },
+          "kw": "ubereats 外送",
+          "note": "須為台灣、新台幣交易。"
+        },
+        {
+          "names": [
+            "Foodpanda"
+          ],
+          "group": "food",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "熊貓 外送 panda",
+          "note": "須為台灣、新台幣交易。"
+        },
+        {
+          "names": [
+            "詹記麻辣火鍋",
+            "萬客什鍋",
+            "海底撈",
+            "屋馬燒肉",
+            "茶六燒肉堂",
+            "新村站著吃",
+            "燒肉政宗",
+            "碳佐麻里",
+            "雞湯大叔",
+            "gonna共樂遊",
+            "BRUN 不然",
+            "CAFE ACME",
+            "The Antipodean",
+            "貳樓",
+            "樂子 the Diner"
+          ],
+          "group": "food",
+          "plans": {
+            "chill": 10,
+            "food": 3.3
+          },
+          "kw": "火鍋 燒肉 聚餐 早午餐 餐廳",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "饗饗 INPARADISE",
+            "NAGOMI"
+          ],
+          "group": "food",
+          "plans": {
+            "chill": 5,
+            "food": 3.3
+          },
+          "kw": "吃到飽 buffet 約會 餐廳",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "Fake Sober",
+            "Draft Land",
+            "臺虎精釀",
+            "ABV系列",
+            "Bar TCRC",
+            "Bar Home",
+            "Phowa",
+            "MOONROCK"
+          ],
+          "group": "food",
+          "plans": {
+            "chill": 10
+          },
+          "kw": "酒吧 bar 精釀 喝酒",
+          "note": "{chill} 酒吧不算好饗刷。"
+        },
+        {
+          "names": [
+            "台灣代駕",
+            "Motodomo 愛車管家"
+          ],
+          "group": "transit",
+          "plans": {
+            "chill": 10
+          },
+          "kw": "代駕 酒後 洗車",
+          "note": "{chill}",
+          "added": {
+            "chill": "2026-10-01"
+          }
+        },
+        {
+          "names": [
+            "50嵐",
+            "得正",
+            "五桐號",
+            "龜記",
+            "UG TEA",
+            "叮哥茶飲",
+            "CAFE!N",
+            "%Arabica",
+            "COMPOSE COFFEE"
+          ],
+          "group": "drink",
+          "plans": {
+            "chill": 10
+          },
+          "kw": "手搖 飲料 茶 咖啡 珍奶",
+          "note": "{chill} 門市須提供信用卡或 LINE Pay 付款。",
+          "maybe": {
+            "food": 3.3
+          }
+        },
+        {
+          "names": [
+            "茶之魔手",
+            "八曜和茶"
+          ],
+          "group": "drink",
+          "plans": {
+            "chill": 10
+          },
+          "kw": "手搖 飲料 茶",
+          "note": "官網因品牌名稱規範從活動頁下架，但註明仍可正常獲得 Chill刷回饋。",
+          "maybe": {
+            "food": 3.3
+          }
+        },
+        {
+          "names": [
+            "其他手搖飲（未列名品牌）"
+          ],
+          "group": "drink",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "手搖 飲料 茶 咖啡 珍奶",
+          "note": "不在 Chill刷名單內，比照餐飲算好饗刷。官網寫明透過聯合信用卡中心小額支付收款的連鎖飲料店（如水巷茶弄）不回饋，這類店家實際會是 0 點。"
+        },
+        {
+          "names": [
+            "新光三越"
+          ],
+          "group": "dept",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "skm 三越 百貨",
+          "note": "台北車站店不算大筆刷；百貨內簽單不是百貨名稱的店中店不算；可用 skm pay。新光三越也是台新Pay場域，切 Pay著刷用台新Pay付可拿 3.8%。"
+        },
+        {
+          "names": [
+            "遠東百貨",
+            "遠東SOGO",
+            "漢神巨蛋",
+            "漢神百貨",
+            "漢神洲際",
+            "台北101",
+            "遠東巨城",
+            "廣三SOGO",
+            "南紡購物中心",
+            "京站",
+            "三創生活",
+            "夢時代",
+            "統一時代",
+            "中友百貨",
+            "LaLaport"
+          ],
+          "group": "dept",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "百貨 sogo 商場 mall",
+          "note": "以簽單商店名稱判斷；百貨內的店中店不算；用百貨自家錢包（如 101 Pay）不算。"
+        },
+        {
+          "names": [
+            "微風"
+          ],
+          "group": "dept",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "breeze 百貨",
+          "note": "限微風廣場、南京、松高、信義、南山；微風台大醫院、TRINE & ZEN、微風東岸不算；微風錢包付款不算。"
+        },
+        {
+          "names": [
+            "誠品生活"
+          ],
+          "group": "dept",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "eslite 百貨",
+          "note": "含誠品線上；不含誠品書店。"
+        },
+        {
+          "names": [
+            "MITSUI OUTLET PARK",
+            "華泰名品城",
+            "SKM Park Outlets"
+          ],
+          "group": "dept",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "outlet 三井"
+        },
+        {
+          "names": [
+            "IKEA",
+            "特力屋",
+            "HOLA",
+            "宜得利",
+            "瑪黑家居"
+          ],
+          "group": "home",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "家具 居家 nitori",
+          "note": "含官網，不含蝦皮等電商平台。"
+        },
+        {
+          "names": [
+            "UNIQLO",
+            "GU",
+            "ZARA",
+            "NET"
+          ],
+          "group": "home",
+          "plans": {
+            "big": 3.3
+          },
+          "kw": "服飾 衣服",
+          "note": "線上限台灣官網；百貨內店中店不算。"
+        },
+        {
+          "names": [
+            "lululemon"
+          ],
+          "group": "fit",
+          "plans": {
+            "big": 3.3,
+            "chill": 5
+          },
+          "kw": "運動 服飾",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "蝦皮",
+            "淘寶",
+            "酷澎"
+          ],
+          "group": "shop",
+          "plans": {
+            "digi": 3.3,
+            "chill": 3.3
+          },
+          "kw": "shopee taobao coupang 網購 電商",
+          "note": "須為台灣、新台幣交易。"
+        },
+        {
+          "names": [
+            "momo",
+            "PChome",
+            "Amazon",
+            "東森",
+            "博客來",
+            "Richart Mart",
+            "PayEasy",
+            "iHerb",
+            "SHEIN",
+            "Farfetch",
+            "Olive Young"
+          ],
+          "group": "shop",
+          "plans": {
+            "digi": 3.3
+          },
+          "kw": "網購 電商",
+          "note": "不含黃金、遊戲點數、票券、點數類商品。PChome 購物車內有儲值或電子票券時整筆不算，請分開結帳。"
+        },
+        {
+          "names": [
+            "Pinkoi"
+          ],
+          "group": "shop",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "網購 設計",
+          "note": "{chill}",
+          "added": {
+            "chill": "2026-10-01"
+          }
+        },
+        {
+          "names": [
+            "Apple 直營（含官網）",
+            "Studio A",
+            "DJI",
+            "Insta360",
+            "GoPro"
+          ],
+          "group": "tech",
+          "plans": {
+            "chill": 3.3
+          },
+          "kw": "apple 3c 相機",
+          "note": "Apple 媒體服務（App Store、iCloud 等）屬不回饋項目，和 Apple 直營店不同。"
+        },
+        {
+          "names": [
+            "神腦",
+            "燦坤",
+            "全國電子",
+            "美廉社"
+          ],
+          "group": "tech",
+          "kw": "3c 家電 超市",
+          "note": "官網列為台新Pay（TWQR）場域；切 Pay著刷並用台新Pay付款可拿 3.8%。"
+        },
+        {
+          "names": [
+            "Netflix",
+            "Disney+"
+          ],
+          "group": "ent",
+          "plans": {
+            "chill": 5,
+            "digi": 3.3
+          },
+          "kw": "串流 影音 訂閱"
+        },
+        {
+          "names": [
+            "巴哈姆特",
+            "BOOK WALKER",
+            "Animate",
+            "樂天KOBO",
+            "Readmoo讀墨",
+            "愛爾達"
+          ],
+          "group": "ent",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "動漫 電子書 訂閱"
+        },
+        {
+          "names": [
+            "WEVERSE",
+            "K-MONSTAR",
+            "微樂客",
+            "五大唱片",
+            "仙女樹",
+            "FANME",
+            "NOL"
+          ],
+          "group": "ent",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "追星 kpop 應援"
+        },
+        {
+          "names": [
+            "MyCard",
+            "遊戲橘子",
+            "Steam",
+            "PlayStation",
+            "Nintendo"
+          ],
+          "group": "ent",
+          "plans": {
+            "digi": 3.3
+          },
+          "kw": "遊戲 game"
+        },
+        {
+          "names": [
+            "ChatGPT",
+            "Notion",
+            "Canva",
+            "Perplexity",
+            "Claude"
+          ],
+          "group": "ent",
+          "plans": {
+            "digi": 3.3
+          },
+          "kw": "ai 訂閱",
+          "note": "若透過 Google 付款（明細含 Google），每季結算後才回饋。"
+        },
+        {
+          "names": [
+            "知識衛星",
+            "Amazing Talker",
+            "Tutor ABC",
+            "Hahow",
+            "PressPlay"
+          ],
+          "group": "ent",
+          "plans": {
+            "digi": 3.3
+          },
+          "kw": "課程 線上學習"
+        },
+        {
+          "names": [
+            "拓元售票",
+            "KKTIX",
+            "年代售票",
+            "寬宏售票",
+            "OPENTIX",
+            "FunNow"
+          ],
+          "group": "ent",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "售票 演唱會 票",
+          "note": "須為台灣、新台幣交易。"
+        },
+        {
+          "names": [
+            "錢櫃",
+            "好樂迪",
+            "ONCOR",
+            "sing!go",
+            "享溫馨"
+          ],
+          "group": "ent",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "ktv 唱歌"
+        },
+        {
+          "names": [
+            "YouTube Premium",
+            "Spotify",
+            "Apple 媒體服務（App Store、iCloud）",
+            "Google Play"
+          ],
+          "group": "ent",
+          "excluded": true,
+          "kw": "訂閱 串流",
+          "exWhy": "媒體服務屬不回饋項目"
+        },
+        {
+          "names": [
+            "Anytime Fitness",
+            "健身工廠",
+            "World Gym",
+            "超核心 Hypercore",
+            "KX PILATES",
+            "虎鐵健身",
+            "17FIT"
+          ],
+          "group": "fit",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "健身 gym 皮拉提斯",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "Adidas",
+            "New Balance",
+            "PUMA",
+            "Onitsuka Tiger",
+            "Nike",
+            "HOKA",
+            "Salomon"
+          ],
+          "group": "fit",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "運動 鞋 服飾",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "好好生醫",
+            "POPCARE好在乎",
+            "營養師輕食",
+            "VITABOX",
+            "MYPROTEIN",
+            "UrMart優馬選品"
+          ],
+          "group": "fit",
+          "plans": {
+            "chill": 5
+          },
+          "kw": "保健 營養",
+          "note": "{chill}"
+        },
+        {
+          "names": [
+            "萬家福",
+            "樂家康",
+            "大買家",
+            "唐吉訶德",
+            "LOPIA"
+          ],
+          "group": "daily",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "量販 超市 家樂福 carrefour donki",
+          "note": "以簽單店名判斷；美食街、商店街不算。唐吉訶德、LOPIA 不含附屬餐廳、菸品、代收、藥品、奶粉。"
+        },
+        {
+          "names": [
+            "智生活"
+          ],
+          "group": "daily",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "到府 洗衣",
+          "note": "限智生活 App、智樂家官網訂購到府服務；管理費、生活繳費不回饋。",
+          "added": {
+            "daily": "2026-07-08"
+          }
+        },
+        {
+          "names": [
+            "臺鐵",
+            "高鐵"
+          ],
+          "group": "transit",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "台鐵 火車 thsr",
+          "note": "限官網、官方 App、車站窗口與售票機購票；悠遊卡、TR-PASS 不算。以購票當天的方案計算，不是乘車日。"
+        },
+        {
+          "names": [
+            "台灣大車隊",
+            "Yoxi",
+            "台灣Bolt",
+            "Uber（台灣）"
+          ],
+          "group": "transit",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "計程車 taxi uber",
+          "note": "Uber、Bolt 須為台灣、新台幣交易。"
+        },
+        {
+          "names": [
+            "LINEGO"
+          ],
+          "group": "transit",
+          "plans": {
+            "daily": 3.3
+          },
+          "lpDaily": true,
+          "kw": "計程車 taxi line go",
+          "note": "天天刷也接受 LINE Pay 綁定付款。"
+        },
+        {
+          "names": [
+            "中油直營",
+            "全國加油",
+            "全國特急電",
+            "源點EVOASIS",
+            "華城電能EVALUE",
+            "USPACE",
+            "Autopass（車麻吉）"
+          ],
+          "group": "transit",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "加油 充電 停車",
+          "note": "中油Pay 付款不算；USPACE 僅限停車費。"
+        },
+        {
+          "names": [
+            "寶雅",
+            "康是美",
+            "屈臣氏",
+            "杏一醫療",
+            "大樹藥局",
+            "丁丁藥局",
+            "佑全保健藥妝",
+            "健康人生藥局"
+          ],
+          "group": "drug",
+          "plans": {
+            "daily": 3.3
+          },
+          "kw": "藥妝 藥局 watsons poya",
+          "note": "藥品、1 歲以下嬰幼兒奶粉、醫療器材不算；超商或量販複合門市、機場店不算。康是美、大樹藥局也是台新Pay場域。"
+        },
+        {
+          "names": [
+            "台北捷運（感應支付）"
+          ],
+          "group": "transit",
+          "noHoliday": true,
+          "kw": "mrt 捷運",
+          "note": "感應支付只有一般 0.3%，假日刷也不加碼。"
+        },
+        {
+          "names": [
+            "海外消費（外幣或海外商家）"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "overseas": true,
+          "kw": "日本 韓國 出國 外幣",
+          "note": "以交易幣別或商家國別判斷。用新台幣結帳且商家國別是台灣，算國內消費。"
+        },
+        {
+          "names": [
+            "Uber（海外）",
+            "Grab",
+            "SUICA",
+            "ICOCA",
+            "PASMO",
+            "WOWPASS",
+            "AIRSIM"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "overseas": true,
+          "kw": "日本 韓國 交通 西瓜卡 esim"
+        },
+        {
+          "names": [
+            "指定航空公司（官網或櫃台購票）"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "kw": "機票 華航 長榮 星宇 虎航 國泰 航空",
+          "note": "華航、長榮、星宇、虎航、國泰、華信、立榮、樂桃、阿聯酋、亞航、酷航、捷星、新航、日航、越捷；透過第三方平台訂票不算。"
+        },
+        {
+          "names": [
+            "Klook",
+            "KKday",
+            "Agoda",
+            "Booking.com",
+            "Trip.com",
+            "Airbnb",
+            "Hotels.com",
+            "Expedia"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "kw": "訂房 旅遊 行程",
+          "note": "選「到店付款」不算。以帳單上的消費日當天方案計算。"
+        },
+        {
+          "names": [
+            "指定旅行社（雄獅、易遊網、東南、可樂等）"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "kw": "旅行社 跟團",
+          "note": "限直營通路與官網，加盟店不算。"
+        },
+        {
+          "names": [
+            "指定飯店（晶華、萬豪、福華、老爺、煙波、漢來等）"
+          ],
+          "group": "hotel",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "飯店 住宿 hotel",
+          "note": "不含餐券、住宿券、代訂。完整飯店名單見官網注意事項。"
+        },
+        {
+          "names": [
+            "保費（保險公司自動扣繳）"
+          ],
+          "group": "bill",
+          "base": 1.3,
+          "baseWhy": "保費 1.3%，不用切換",
+          "basePays": [
+            "card",
+            "tspay"
+          ],
+          "noHoliday": true,
+          "kw": "保險",
+          "note": "不限方案都是 1.3%。不含躉繳、投資型、彈性繳、分期 0 利率。"
+        },
+        {
+          "names": [
+            "保費（手動刷卡或線上投保）"
+          ],
+          "group": "bill",
+          "base": 1.3,
+          "baseWhy": "保費 1.3%，不用切換",
+          "basePays": [
+            "card",
+            "tspay"
+          ],
+          "kw": "保險",
+          "note": "國定假日切假日刷可拿 2%。"
+        },
+        {
+          "names": [
+            "路邊停車費"
+          ],
+          "group": "bill",
+          "excluded": true,
+          "kw": "停車",
+          "exWhy": "路邊停車費屬不回饋項目"
+        },
+        {
+          "names": [
+            "水電瓦斯、電信代扣、繳稅、規費"
+          ],
+          "group": "bill",
+          "excluded": true,
+          "kw": "帳單 稅 電費",
+          "exWhy": "代扣繳費與稅費屬不回饋項目"
+        },
+        {
+          "names": [
+            "悠遊卡、一卡通自動加值"
+          ],
+          "group": "bill",
+          "excluded": true,
+          "kw": "加值 easycard",
+          "exWhy": "儲值卡加值屬不回饋項目"
+        },
+        {
+          "names": [
+            "其他一般店家"
+          ],
+          "group": "other",
+          "kw": "一般 其他",
+          "note": "不在任何指定通路名單內：一般 0.3%。切 Pay著刷並用台新Pay付款可拿 3.8%，用 LINE Pay 或全盈+Pay 2.3%。"
+        },
+        {
+          "names": [
+            "中華航空",
+            "長榮航空",
+            "星宇航空",
+            "台灣虎航",
+            "國泰航空",
+            "華信航空",
+            "立榮航空",
+            "樂桃航空",
+            "阿聯酋航空",
+            "亞洲航空",
+            "酷航",
+            "捷星航空",
+            "新加坡航空",
+            "日本航空",
+            "越捷航空"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "kw": "航空 機票 airline flight",
+          "note": "限航空公司官網、官方 App 或臨櫃購票；透過第三方平台或旅行社代訂依該平台規則計算。"
+        },
+        {
+          "names": [
+            "雄獅旅遊",
+            "易遊網",
+            "東南旅遊",
+            "可樂旅遊",
+            "長汎假期",
+            "五福旅遊",
+            "喜鴻假期",
+            "易飛旅遊",
+            "燦星旅遊",
+            "加利利旅行社",
+            "鳳凰國際旅行社",
+            "山富旅遊",
+            "行健旅遊"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "kw": "旅行社 跟團 機加酒 旅遊 eztravel lion colatour",
+          "note": "限直營通路與官網消費，加盟店不算。"
+        },
+        {
+          "names": [
+            "晶華國際酒店集團",
+            "雲朗觀光",
+            "台灣萬豪國際集團旗下飯店",
+            "煙波國際觀光集團",
+            "老爺酒店集團",
+            "福華集團",
+            "漢來飯店事業群",
+            "台北君悅酒店",
+            "高雄洲際酒店",
+            "臺中勤美洲際酒店",
+            "礁溪寒沐酒店"
+          ],
+          "group": "hotel",
+          "plans": {
+            "food": 3.3
+          },
+          "kw": "飯店 酒店 住宿 hotel resort",
+          "note": "屬好饗刷「指定飯店」3.3%；不含餐券、住宿券等票券或第三方訂房網代訂（訂房網如 Agoda/Booking 請切玩旅刷）。"
+        },
+        {
+          "names": [
+            "LAWSON（日本）",
+            "BicCamera（日本）",
+            "GS25（韓國）",
+            "DAISO（韓國）"
+          ],
+          "group": "travel",
+          "plans": {
+            "travel": 3.3
+          },
+          "overseas": true,
+          "defaultPay": "tspayplus",
+          "kw": "日本 韓國 海外 超商 電器 大創 lawson biccamera gs25 daiso",
+          "note": "海外實體消費切玩旅刷 3.3%；若使用「台新Pay+」綁定支付並切「Pay著刷」可享 3.8% 且日韓交易免 1.5% 國外交易手續費！"
+        }
+      ]
+    },
+    {
+      "type": "ncccChains",
+      "group": "food",
+      "items": [
+        [
+          "八方雲集",
+          1545,
+          "鍋貼 水餃"
+        ],
+        [
+          "梁社漢排骨",
+          457,
+          "排骨 便當"
+        ],
+        [
+          "晨間廚房",
+          407,
+          "早餐"
+        ],
+        [
+          "Q Burger",
+          408,
+          "早餐 qburger",
+          [
+            "qburger"
+          ]
+        ],
+        [
+          "必勝客",
+          332,
+          "pizza hut 披薩"
+        ],
+        [
+          "拉亞漢堡",
+          171,
+          "早餐"
+        ],
+        [
+          "錢都日式涮涮鍋",
+          121,
+          "火鍋"
+        ],
+        [
+          "鬍鬚張",
+          117,
+          "滷肉飯"
+        ],
+        [
+          "Subway",
+          111,
+          "潛艇堡"
+        ],
+        [
+          "弘爺漢堡",
+          77,
+          "早餐"
+        ],
+        [
+          "六扇門時尚湯鍋",
+          95,
+          "火鍋"
+        ],
+        [
+          "漢堡王",
+          85,
+          "burger king",
+          [
+            "漢堡王",
+            "台鋼漢堡王"
+          ]
+        ],
+        [
+          "すき家",
+          83,
+          "sukiya 牛丼 食其家",
+          [
+            "すき家",
+            "sukiya"
+          ]
+        ],
+        [
+          "頂呱呱",
+          37,
+          "炸雞"
+        ],
+        [
+          "五花馬水餃館",
+          31,
+          "水餃"
+        ]
+      ]
+    },
+    {
+      "type": "ncccChains",
+      "group": "drink",
+      "items": [
+        [
+          "麻古茶坊",
+          457,
+          "macu 手搖",
+          [
+            "麻古",
+            "macu"
+          ]
+        ],
+        [
+          "85度C",
+          345,
+          "麵包 蛋糕 咖啡"
+        ],
+        [
+          "可不可熟成茶行",
+          243,
+          "可不可熟成紅茶 kebuke 手搖",
+          [
+            "可不可"
+          ]
+        ],
+        [
+          "COMEBUY",
+          153,
+          "手搖"
+        ],
+        [
+          "TEA TOP第一味",
+          143,
+          "teatop 手搖",
+          [
+            "teatop",
+            "台灣第一味"
+          ]
+        ],
+        [
+          "烏弄",
+          84,
+          "手搖"
+        ],
+        [
+          "大苑子",
+          83,
+          "手搖"
+        ],
+        [
+          "大茗本位製茶堂",
+          75,
+          "手搖",
+          [
+            "大茗"
+          ]
+        ],
+        [
+          "萬波",
+          74,
+          "手搖",
+          [
+            "萬波"
+          ]
+        ],
+        [
+          "鶴茶樓",
+          66,
+          "手搖"
+        ],
+        [
+          "珍煮丹",
+          64,
+          "手搖"
+        ],
+        [
+          "先喝道",
+          55,
+          "手搖"
+        ],
+        [
+          "茶聚",
+          43,
+          "手搖"
+        ],
+        [
+          "鮮自然",
+          42,
+          "手搖"
+        ],
+        [
+          "黑沃咖啡",
+          41,
+          "black whale hwc 咖啡",
+          [
+            "黑沃",
+            "hwc黑沃"
+          ]
+        ],
+        [
+          "玉津咖啡",
+          33,
+          "咖啡"
+        ],
+        [
+          "白巷子",
+          33,
+          "手搖"
+        ],
+        [
+          "拎茶",
+          27,
+          "手搖"
+        ],
+        [
+          "迷客夏",
+          166,
+          "milksha 手搖",
+          [
+            "迷客夏",
+            "milksha"
+          ]
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "一般餐廳（實體店）",
+      "group": "food",
+      "items": [
+        [
+          "鼎泰豐",
+          "din tai fung 小籠包"
+        ],
+        [
+          "欣葉"
+        ],
+        [
+          "瓦城",
+          "泰式"
+        ],
+        [
+          "非常泰",
+          "泰式"
+        ],
+        [
+          "大心",
+          "泰式麵"
+        ],
+        [
+          "1010湘",
+          "湘菜"
+        ],
+        [
+          "開飯川食堂",
+          "川菜"
+        ],
+        [
+          "王品牛排"
+        ],
+        [
+          "西堤",
+          "tasty 牛排"
+        ],
+        [
+          "陶板屋"
+        ],
+        [
+          "原燒",
+          "燒肉"
+        ],
+        [
+          "聚北海道鍋物",
+          "火鍋"
+        ],
+        [
+          "夏慕尼",
+          "鐵板燒"
+        ],
+        [
+          "藝奇",
+          "日式"
+        ],
+        [
+          "石二鍋",
+          "火鍋"
+        ],
+        [
+          "青花驕",
+          "火鍋"
+        ],
+        [
+          "饗食天堂",
+          "吃到飽 buffet"
+        ],
+        [
+          "果然匯",
+          "吃到飽"
+        ],
+        [
+          "旭集",
+          "吃到飽"
+        ],
+        [
+          "築間",
+          "火鍋"
+        ],
+        [
+          "輕井澤",
+          "火鍋"
+        ],
+        [
+          "老四川",
+          "火鍋"
+        ],
+        [
+          "馬辣",
+          "火鍋"
+        ],
+        [
+          "肉多多",
+          "火鍋"
+        ],
+        [
+          "鬍鬚張",
+          "滷肉飯"
+        ],
+        [
+          "八方雲集",
+          "鍋貼 水餃"
+        ],
+        [
+          "四海遊龍",
+          "鍋貼"
+        ],
+        [
+          "爭鮮",
+          "壽司"
+        ],
+        [
+          "藏壽司",
+          "kura 壽司"
+        ],
+        [
+          "壽司郎",
+          "sushiro 壽司"
+        ],
+        [
+          "定食8",
+          "日式"
+        ],
+        [
+          "添好運",
+          "港式 點心"
+        ],
+        [
+          "點點心",
+          "港式"
+        ],
+        [
+          "春水堂",
+          "珍奶 茶館"
+        ],
+        [
+          "樂雅樂",
+          "royal host"
+        ],
+        [
+          "貴族世家",
+          "牛排"
+        ],
+        [
+          "我家牛排",
+          "牛排"
+        ],
+        [
+          "孫東寶",
+          "牛排"
+        ],
+        [
+          "金色三麥",
+          "啤酒 餐廳"
+        ],
+        [
+          "胡同燒肉",
+          "燒肉"
+        ],
+        [
+          "乾杯燒肉",
+          "燒肉"
+        ],
+        [
+          "一蘭拉麵",
+          "ichiran 拉麵"
+        ],
+        [
+          "一風堂",
+          "ippudo 拉麵"
+        ],
+        [
+          "屯京拉麵",
+          "拉麵"
+        ],
+        [
+          "麵屋武藏",
+          "拉麵"
+        ],
+        [
+          "大戶屋",
+          "ootoya 日式"
+        ],
+        [
+          "吉野家",
+          "yoshinoya 牛丼"
+        ],
+        [
+          "すき家",
+          "sukiya 牛丼 食其家"
+        ],
+        [
+          "丸龜製麵",
+          "marugame 烏龍麵"
+        ],
+        [
+          "三媽臭臭鍋",
+          "火鍋"
+        ],
+        [
+          "涓豆腐",
+          "韓式"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "一般餐廳（實體店）",
+      "group": "food",
+      "items": [
+        [
+          "摩斯漢堡",
+          "mos burger"
+        ],
+        [
+          "漢堡王",
+          "burger king"
+        ],
+        [
+          "頂呱呱",
+          "炸雞"
+        ],
+        [
+          "拿坡里",
+          "披薩 炸雞"
+        ],
+        [
+          "21世紀風味館",
+          "炸雞"
+        ],
+        [
+          "Subway",
+          "潛艇堡"
+        ],
+        [
+          "達美樂",
+          "domino's 披薩"
+        ],
+        [
+          "必勝客",
+          "pizza hut 披薩"
+        ],
+        [
+          "胖老爹",
+          "炸雞"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "其他手搖飲（未列名品牌）",
+      "group": "drink",
+      "items": [
+        [
+          "清心福全"
+        ],
+        [
+          "迷客夏",
+          "milksha"
+        ],
+        [
+          "CoCo都可",
+          "coco"
+        ],
+        [
+          "大苑子"
+        ],
+        [
+          "鶴茶樓"
+        ],
+        [
+          "麻古茶坊",
+          "macu"
+        ],
+        [
+          "一沐日"
+        ],
+        [
+          "珍煮丹"
+        ],
+        [
+          "春陽茶事"
+        ],
+        [
+          "老賴茶棧"
+        ],
+        [
+          "再睡5分鐘"
+        ],
+        [
+          "先喝道"
+        ],
+        [
+          "康青龍"
+        ],
+        [
+          "天仁茗茶"
+        ],
+        [
+          "日出茶太",
+          "chatime"
+        ],
+        [
+          "TEA TOP第一味",
+          "teatop"
+        ],
+        [
+          "茶湯會"
+        ],
+        [
+          "吃茶三千"
+        ],
+        [
+          "萬波"
+        ],
+        [
+          "星巴克",
+          "starbucks 咖啡"
+        ],
+        [
+          "路易莎",
+          "louisa 咖啡"
+        ],
+        [
+          "cama café",
+          "cama 咖啡"
+        ],
+        [
+          "伯朗咖啡",
+          "mr brown 咖啡"
+        ],
+        [
+          "丹堤咖啡",
+          "dante 咖啡"
+        ],
+        [
+          "黑沃咖啡",
+          "black whale 咖啡"
+        ],
+        [
+          "怡客咖啡",
+          "ikari 咖啡"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "其他一般店家",
+      "items": [
+        [
+          "無印良品",
+          "muji"
+        ],
+        [
+          "大創",
+          "daiso 百元"
+        ],
+        [
+          "小北百貨"
+        ],
+        [
+          "迪卡儂",
+          "decathlon 運動"
+        ],
+        [
+          "誠品書店",
+          "eslite 書店"
+        ],
+        [
+          "金石堂",
+          "書店"
+        ],
+        [
+          "85度C",
+          "麵包 蛋糕 咖啡"
+        ],
+        [
+          "寶島眼鏡",
+          "眼鏡"
+        ],
+        [
+          "光南大批發"
+        ],
+        [
+          "威秀影城",
+          "電影 vieshow"
+        ],
+        [
+          "秀泰影城",
+          "電影 showtime"
+        ],
+        [
+          "樂天市場",
+          "rakuten 網購"
+        ],
+        [
+          "Yahoo購物中心",
+          "yahoo 網購"
+        ],
+        [
+          "露天拍賣",
+          "ruten 網購"
+        ],
+        [
+          "friDay購物",
+          "friday 網購"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "一般餐廳（實體店）",
+      "group": "food",
+      "items": [
+        [
+          "起家雞",
+          "韓式炸雞"
+        ],
+        [
+          "bb.q CHICKEN",
+          "bbq 韓式炸雞"
+        ],
+        [
+          "橋村炸雞",
+          "kyochon 韓式炸雞"
+        ],
+        [
+          "The Slice Shop",
+          "披薩 pizza"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "其他手搖飲（未列名品牌）",
+      "group": "drink",
+      "items": [
+        [
+          "青山",
+          "青茶專業製作"
+        ],
+        [
+          "季緣"
+        ],
+        [
+          "万茶川",
+          "萬茶川"
+        ],
+        [
+          "平安京茶事",
+          "抹茶"
+        ],
+        [
+          "Aki Matcha Bar",
+          "抹茶"
+        ],
+        [
+          "Orii Matcha",
+          "抹茶"
+        ],
+        [
+          "Naka Matcha",
+          "抹茶"
+        ]
+      ]
+    },
+    {
+      "type": "guesses",
+      "template": "其他一般店家",
+      "items": [
+        [
+          "寵物公園",
+          "寵物 毛孩"
+        ],
+        [
+          "魚中魚寵物水族",
+          "寵物 毛孩 水族"
+        ],
+        [
+          "東森寵物雲",
+          "寵物 毛孩"
+        ],
+        [
+          "汪喵星球",
+          "寵物 毛孩"
+        ],
+        [
+          "怪獸部落",
+          "寵物 毛孩"
+        ],
+        [
+          "寵物好事",
+          "寵物 毛孩"
+        ],
+        [
+          "寵物樂園",
+          "寵物 毛孩"
+        ],
+        [
+          "HAY",
+          "家具 居家"
+        ],
+        [
+          "眠豆腐",
+          "床墊 寢具"
+        ],
+        [
+          "UR LIVING",
+          "居家 家具"
+        ]
+      ]
+    },
+    {
+      "type": "stores",
+      "items": [
+        {
+          "names": [
+            "水巷茶弄"
+          ],
+          "group": "drink",
+          "excluded": true,
+          "kw": "手搖 飲料",
+          "exWhy": "官網舉例：透過聯合信用卡中心小額支付收款的連鎖飲料店不回饋"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Richart 權益聰明切 Pro",
+  "short_name": "權益聰明切",
+  "description": "台新 Richart 卡 7+1 方案整合版查詢與睡前切換試算工具（非官方）",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFCF8",
+  "theme_color": "#D70C18",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

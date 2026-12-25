@@ -1,0 +1,218 @@
+/**
+ * Richart 權益聰明切 Pro — 整合驗收測試套件（Node.js CLI）
+ * 涵蓋 Xuancissus/richart-point-switcher 與 shuadui/shuadui.github.io 雙專案所有核心規則與邊界條件
+ */
+const assert = require('assert');
+const E = require('../js/engine.js');
+const rules = require('../data/rules.json');
+const cal = require('../data/holidays.json');
+const ncccRaw = require('../data/nccc.json');
+
+const reg = E.createRegistry(rules, cal);
+const nccc = E.prepareNccc(ncccRaw);
+
+let pass = 0;
+let fail = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    pass++;
+    console.log(`  ✓ ${name}`);
+  } catch (err) {
+    fail++;
+    console.error(`  ✗ ${name}\n    ${err.message}`);
+  }
+}
+
+function mkCtx(date, overrides = {}) {
+  const h = E.holidayInfo(cal, date);
+  return Object.assign({
+    date,
+    holiday: h.holiday,
+    lv2: true,
+    lp: false,
+    currentPlan: 'pay',
+  }, overrides);
+}
+
+console.log('=== 執行 Richart 權益聰明切 Pro 整合測試 ===\n');
+
+// 1. 超商與不回饋項目
+test('全家 + 台新Pay → Pay著刷 3.8%、天天刷 3.3%；刷卡或 LINE Pay → 0%', () => {
+  const c = mkCtx('2026-10-06');
+  const m = E.getMerchant(reg, '全家', c.date);
+  assert.strictEqual(E.evaluate(reg, m, 'tspay', 'pay', c).sure.rate, 3.8);
+  assert.strictEqual(E.evaluate(reg, m, 'tspay', 'daily', c).sure.rate, 3.3);
+  assert.strictEqual(E.evaluate(reg, m, 'card', 'pay', c).sure.rate, 0);
+  assert.strictEqual(E.evaluate(reg, m, 'linepay', 'pay', c).sure.rate, 0);
+});
+
+test('萊爾富、全聯福利中心：任何方案與支付（含假日、台新Pay）皆 0%', () => {
+  const c = mkCtx('2026-12-25'); // 行憲紀念日（假日）
+  const hilife = E.getMerchant(reg, '萊爾富', c.date);
+  const px = E.getMerchant(reg, '全聯福利中心', c.date);
+  for (const p of reg.plans) {
+    assert.strictEqual(E.evaluate(reg, hilife, 'tspay', p.id, c).sure.rate, 0);
+    assert.strictEqual(E.evaluate(reg, px, 'card', p.id, c).sure.rate, 0);
+  }
+});
+
+test('麥當勞：刷卡走聯卡小額 0%，但台新Pay（TWQR）切 Pay著刷享 3.8%', () => {
+  const c = mkCtx('2026-10-06');
+  const m = E.getMerchant(reg, '麥當勞', c.date);
+  assert.strictEqual(E.evaluate(reg, m, 'card', 'food', c).sure.rate, 0);
+  assert.strictEqual(E.evaluate(reg, m, 'twqr', 'pay', c).sure.rate, 3.8);
+});
+
+// 2. 逐筆無條件捨去點數計算與單筆支付優化建議
+test('台新 Point 逐筆計算、小數點後無條件捨去（NT$65 × 3.3% = 2.145 → 2 點；NT$20 × 3.3% = 0.66 → 0 點）', () => {
+  assert.strictEqual(E.points(65, 3.3), 2);
+  assert.strictEqual(E.points(20, 3.3), 0);
+  assert.strictEqual(E.points(120, 3.8), 4); // 4.56 -> 4
+  assert.strictEqual(E.points(1500, 10), 150);
+});
+
+test('單筆支付優化建議：7-11 選信用卡 0 點時，自動建議改用台新Pay 拿 3.8%', () => {
+  const c = mkCtx('2026-10-06');
+  const tip = E.betterPayTip(reg, { name: '7-11', amt: 200, pay: 'card' }, c);
+  assert.ok(tip);
+  assert.strictEqual(tip.pay, 'tspay');
+  assert.strictEqual(tip.rate, 3.8);
+  assert.strictEqual(tip.pts, 7); // 200 * 3.8% = 7.6 -> 7
+});
+
+// 3. 2026 Chill刷 1.0 vs 2027 Q1 Chill刷 2.0 vs 2027 Q2 結束後自動切換
+test('Chill刷季度自動切換：海底撈 2026 與 2027 Q1 皆 10%，2027/04/05 結束後改算好饗刷 3.3%', () => {
+  const c2026 = mkCtx('2026-12-25');
+  const c2027Q1 = mkCtx('2027-02-15');
+  const c2027Q2 = mkCtx('2027-04-15');
+  assert.strictEqual(E.compareMerchant(reg, '海底撈', c2026).sureBest.primary.plan.id, 'chill');
+  assert.strictEqual(E.compareMerchant(reg, '海底撈', c2026).sureBest.rate, 10);
+  assert.strictEqual(E.compareMerchant(reg, '海底撈', c2027Q1).sureBest.rate, 10);
+  assert.strictEqual(E.compareMerchant(reg, '海底撈', c2027Q2).sureBest.primary.plan.id, 'food');
+  assert.strictEqual(E.compareMerchant(reg, '海底撈', c2027Q2).sureBest.rate, 3.3);
+});
+
+test('2027 Q1 Chill刷 2.0：壽司郎、路易莎升為 10%；眠豆腐升為 5%；Apple 直營移出名單平日降為 0.3%、週日享假日刷 2%', () => {
+  const c26 = mkCtx('2026-12-22'); // 週二平日
+  const c27Weekday = mkCtx('2027-01-12'); // 週二平日
+  const c27Sunday = mkCtx('2027-01-10'); // 週日假日
+  // 2026 壽司郎為推測餐廳（確定好饗刷 3.3%，台新Pay/TWQR 3.8% 列於 maybeHigher），2027 Q1 升為 Chill刷 10%
+  const sushi26 = E.compareMerchant(reg, '壽司郎', c26);
+  assert.strictEqual(sushi26.sureBest.rate, 3.3);
+  assert.ok(sushi26.maybeHigher.some(x => x.rate === 3.8));
+  assert.strictEqual(E.compareMerchant(reg, '壽司郎', c27Weekday).sureBest.rate, 10);
+  assert.strictEqual(E.compareMerchant(reg, '路易莎', c27Weekday).sureBest.rate, 10);
+  assert.strictEqual(E.compareMerchant(reg, '眠豆腐', c27Weekday).sureBest.rate, 5);
+  // Apple 直營 2026 為 Chill刷 3.3%，2027 Q1 移出後平日刷卡為 0.3%、週日為假日刷 2%
+  assert.strictEqual(E.compareMerchant(reg, 'Apple 直營（含官網）', c26).sureBest.rate, 3.3);
+  assert.strictEqual(E.compareMerchant(reg, 'Apple 直營（含官網）', c27Weekday).sureBest.rate, 0.3);
+  assert.strictEqual(E.compareMerchant(reg, 'Apple 直營（含官網）', c27Sunday).sureBest.rate, 2);
+});
+
+// 4. 新增生效日 (added) 檢查
+test('新增生效日：Pinkoi 2026/10/01 起才算 Chill刷 5%；全盈+Pay 2026/07/08 起才算 Pay著刷 2.3%', () => {
+  assert.strictEqual(E.compareMerchant(reg, 'Pinkoi', mkCtx('2026-09-30')).sureBest.rate, 0.3);
+  assert.strictEqual(E.compareMerchant(reg, 'Pinkoi', mkCtx('2026-10-01')).sureBest.rate, 5);
+
+  const g = E.getMerchant(reg, '其他一般店家', '2026-07-07');
+  assert.strictEqual(E.evaluate(reg, g, 'plus', 'pay', mkCtx('2026-07-07')).sure.rate, 0.3);
+  assert.strictEqual(E.evaluate(reg, g, 'plus', 'pay', mkCtx('2026-07-08')).sure.rate, 2.3);
+});
+
+// 5. LEVEL 1 vs LEVEL 2 與 LINE Pay 限制 + 加碼券封頂
+test('未設定自動扣繳（LEVEL 1）：所有加碼方案封頂 1.3%，且不適用 LINE Pay 加碼券', () => {
+  const cLv1 = mkCtx('2026-12-20', { lv2: false, lp: true });
+  const m = E.getMerchant(reg, '海底撈', cLv1.date);
+  assert.strictEqual(E.evaluate(reg, m, 'card', 'chill', cLv1).sure.rate, 1.3);
+  assert.strictEqual(E.couponBonusPoints(reg, m, 'linepay', 1000, cLv1), 0);
+});
+
+test('LINE Pay 支付限制：在數趣刷（momo）用 LINE Pay 只有 0.3%，但在 Chill刷（50嵐）用 LINE Pay 有 10%', () => {
+  const c = mkCtx('2026-12-20');
+  const momo = E.getMerchant(reg, 'momo', c.date);
+  const drink = E.getMerchant(reg, '50嵐', c.date);
+  assert.strictEqual(E.evaluate(reg, momo, 'linepay', 'digi', c).sure.rate, 0.3);
+  assert.strictEqual(E.evaluate(reg, momo, 'linepay', 'pay', c).sure.rate, 2.3);
+  assert.strictEqual(E.evaluate(reg, drink, 'linepay', 'chill', c).sure.rate, 10);
+});
+
+test('LINE Pay 加碼券：2026 年 +1.5%（月上限 500 點）、2027 Q1 +0.7%（月上限 300 點）自動封頂', () => {
+  const c26 = mkCtx('2026-12-20', { lp: true });
+  const day = E.calcDay(reg, [{ name: '其他一般店家', amt: 50000, pay: 'linepay' }], c26);
+  // Pay著刷 2.3% = 1150 點 + 加碼券 1.5% 原 750 點封頂 500 點 = 1650 點
+  assert.strictEqual(day.best.plan.id, 'pay');
+  assert.strictEqual(day.best.sure, 1650);
+  assert.strictEqual(day.couponCapped, true);
+});
+
+// 6. 目前方案免切換判斷（stay vs switch）
+test('目前方案免切換判斷：蝦皮（Chill刷與數趣刷同為 3.3%），若目前在數趣刷則建議 stay 不用切', () => {
+  const items = [{ name: '蝦皮', amt: 1000, pay: 'card' }];
+  const resStay = E.calcDay(reg, items, mkCtx('2026-10-06', { currentPlan: 'digi' }));
+  assert.strictEqual(resStay.verdict, 'stay');
+  assert.strictEqual(resStay.best.plan.id, 'digi');
+
+  const resSwitch = E.calcDay(reg, items, mkCtx('2026-10-06', { currentPlan: 'pay' }));
+  assert.strictEqual(resSwitch.verdict, 'switch');
+  assert.strictEqual(resSwitch.diffPts, 30); // 33 pts - 3 pts = 30 pts
+});
+
+// 7. 2026–2027 全年國定假日表與保費／北捷假日排除
+test('2026–2027 全年國定假日判斷（含 2027 下半年中秋、國慶、行憲紀念日補假）', () => {
+  assert.strictEqual(E.holidayInfo(cal, '2026-12-25').holiday, true); // 行憲紀念日（週五）
+  assert.strictEqual(E.holidayInfo(cal, '2027-09-15').holiday, true); // 2027 中秋節（週三）
+  assert.strictEqual(E.holidayInfo(cal, '2027-10-11').holiday, true); // 2027 國慶補假（週一）
+  assert.strictEqual(E.holidayInfo(cal, '2027-12-24').holiday, true); // 2027 行憲補假（週五）
+  assert.strictEqual(E.holidayInfo(cal, '2027-10-12').holiday, false); // 一般週二
+});
+
+test('保費自動扣繳與北捷感應：假日也不適用假日刷 2%；手動刷保費在假日可享假日刷 2%', () => {
+  const cHol = mkCtx('2026-12-25');
+  const autoIns = E.getMerchant(reg, '保費（保險公司自動扣繳）', cHol.date);
+  const manIns = E.getMerchant(reg, '保費（手動刷卡或線上投保）', cHol.date);
+  const mrt = E.getMerchant(reg, '台北捷運（感應支付）', cHol.date);
+  assert.strictEqual(E.evaluate(reg, autoIns, 'card', 'holiday', cHol).sure.rate, 1.3);
+  assert.strictEqual(E.evaluate(reg, manIns, 'card', 'holiday', cHol).sure.rate, 2);
+  assert.strictEqual(E.evaluate(reg, mrt, 'card', 'holiday', cHol).sure.rate, 0.3);
+});
+
+// 8. 智慧搜尋（別名、全半形、臺→台、個別航空／飯店展開、反向包含）與 NCCC 名單連動
+test('智慧搜尋：別名（家樂福、小七、星宇、寒沐）、全半形、反向長店名（新光三越信義店）', () => {
+  const top = q => E.searchMerchants(reg, q, { dateStr: '2026-12-25' })[0]?.merchant.name;
+  const top2 = q => E.searchMerchants(reg, q, { dateStr: '2026-12-25' }).slice(0, 2).map(x => x.merchant.name).sort();
+  assert.deepStrictEqual(top2('家樂福'), ['樂家康', '萬家福']);
+  assert.strictEqual(top('小七'), '7-11');
+  assert.strictEqual(top('ｎｅｔｆｌｉｘ'), 'Netflix');
+  assert.strictEqual(top('台鐵'), '臺鐵');
+  assert.strictEqual(top('星宇'), '星宇航空');
+  assert.strictEqual(top('寒沐'), '礁溪寒沐酒店');
+  assert.strictEqual(top('新光三越信義A11'), '新光三越');
+});
+
+test('NCCC 聯卡中心小額支付名單檢索與警示：八方雲集預設 0 點，50嵐顯示重疊分店提醒', () => {
+  const c = mkCtx('2026-12-25');
+  const bafang = E.getMerchant(reg, '八方雲集', c.date);
+  assert.strictEqual(bafang.excluded, true);
+  assert.strictEqual(E.evaluate(reg, bafang, 'card', 'food', c).sure.rate, 0);
+
+  // 使用者實測某間八方雲集非小額支付，手動覆寫為「餐飲」後即可算好饗刷 3.3%
+  const custom = { '八方雲集': { cat: 'food' } };
+  const bafangCustom = E.getMerchant(reg, '八方雲集', c.date, custom);
+  assert.strictEqual(E.evaluate(reg, bafangCustom, 'card', 'food', c).sure.rate, 3.3);
+
+  const w50 = E.getMerchant(reg, '50嵐', c.date);
+  const warn = E.ncccWarn(nccc, w50);
+  assert.ok(warn.includes('50嵐') && warn.includes('聯卡中心小額支付名單'));
+});
+
+test('日韓跨境台新Pay+：日本 LAWSON 切 Pay著刷享 3.8% 並附帶免 1.5% 海外手續費提示', () => {
+  const cmp = E.compareMerchant(reg, 'LAWSON（日本）', mkCtx('2026-12-25'));
+  assert.strictEqual(cmp.sureBest.rate, 3.8);
+  assert.strictEqual(cmp.sureBest.primary.cell.pay, 'tspayplus');
+  assert.ok(cmp.sureBest.primary.cell.perk.includes('1.5%'));
+});
+
+console.log(`\n=== 測試結果：通過 ${pass} / ${pass + fail} 項 ===`);
+if (fail > 0) process.exit(1);
