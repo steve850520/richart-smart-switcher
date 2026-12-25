@@ -3,213 +3,180 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="台新 Richart 卡整合優化版工具：結合「睡前切換刷試算」與「結帳前店家／支付方式速查」，支援目前方案免切換判斷、2027 Chill刷 2.0、聯卡中心小額支付名單警示與離線 PWA。">
+  <meta name="description" content="台新 Richart 卡極簡好用的切換刷試算與店家查詢工具（非官方）">
   <meta name="theme-color" content="#D70C18">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="權益聰明切">
-  <title>Richart 權益聰明切 Pro｜店家速查 × 睡前切換試算（非官方整合版）</title>
+  <title>Richart 聰明切</title>
   <style>
 
 
 :root {
   color-scheme: light;
-  --bg: #FFFCF8;
+  --bg: #FAF8F5;
   --surface: #FFFFFF;
-  --surface-2: #F7F4EE;
-  --fill: #F2EFE9;
-  --fill-hover: #E7E2D9;
-  --line: #E6E1D8;
-  --field-line: #CBC4B9;
-  --tx: #2D1819;
-  --tx2: #6B4A49;
-  --tx3: #8E7170;
+  --surface-2: #F4F1EC;
+  --fill: #EFECE6;
+  --fill-hover: #E5E0D8;
+  --line: #E6E2DA;
+  --field-line: #CFC9BE;
+  --tx: #261818;
+  --tx2: #6E5655;
+  --tx3: #998382;
   --red: #D70C18;
   --red-dark: #B50913;
-  --red-tx: #C20B16;
-  --red-soft: #FCE8EA;
+  --red-tx: #C40B16;
+  --red-soft: #FCECEE;
   --on-red: #FFFFFF;
-  --green: #146C43;
-  --green-soft: #E6F4EC;
-  --blue: #1B57A6;
-  --blue-soft: #EBF2FC;
-  --warn: #784500;
-  --warn-soft: #FFF3DC;
-  --bar-bg: #F3DFDD;
-  --shadow: 0 6px 24px rgba(45, 24, 25, 0.08);
+  --green: #157347;
+  --green-soft: #E8F5EE;
+  --blue: #1D5BB8;
+  --blue-soft: #EEF4FC;
+  --warn: #7A4800;
+  --warn-soft: #FFF4DF;
+  --bar-bg: #EAD5D3;
   --font: "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
   --num: "Barlow", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
-  --tap: 44px;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141213;
-  --surface: #1E1B1C;
-  --surface-2: #272324;
-  --fill: #2E292A;
-  --fill-hover: #3A3436;
-  --line: #352F31;
-  --field-line: #4B4345;
-  --tx: #F5EFEF;
-  --tx2: #C4B3B2;
-  --tx3: #968382;
-  --red: #E01E2A;
-  --red-dark: #C2131E;
-  --red-tx: #FF6B74;
-  --red-soft: rgba(224, 30, 42, 0.18);
+  --bg: #131213;
+  --surface: #1C1A1B;
+  --surface-2: #252223;
+  --fill: #2D292A;
+  --fill-hover: #383335;
+  --line: #322D2F;
+  --field-line: #484143;
+  --tx: #F3EEEE;
+  --tx2: #BBAEAE;
+  --tx3: #8D7D7D;
+  --red: #E0222E;
+  --red-dark: #C2141F;
+  --red-tx: #FF6E77;
+  --red-soft: rgba(224, 34, 46, 0.16);
   --on-red: #FFFFFF;
-  --green: #5DD39E;
-  --green-soft: rgba(46, 160, 107, 0.18);
-  --blue: #7AB4FF;
-  --blue-soft: rgba(65, 132, 228, 0.18);
+  --green: #5ED39F;
+  --green-soft: rgba(46, 160, 107, 0.16);
+  --blue: #7FB6FF;
+  --blue-soft: rgba(65, 132, 228, 0.16);
   --warn: #F7C266;
-  --warn-soft: rgba(215, 145, 25, 0.18);
-  --bar-bg: #3C282A;
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+  --warn-soft: rgba(215, 145, 25, 0.16);
+  --bar-bg: #3A2729;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-
 html { font-size: 16px; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--tx);
   font-family: var(--font);
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
-
-h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
-button, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; touch-action: manipulation; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-.num {
-  font-family: var(--num);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.muted { color: var(--tx2); font-size: 0.875rem; }
-.small { color: var(--tx3); font-size: 0.8rem; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0, 0, 0, 0); white-space: nowrap;
-}
+.num { font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; }
+.muted { color: var(--tx2); font-size: 0.86rem; }
+.small { color: var(--tx3); font-size: 0.78rem; }
 
-/* ---- Header ---- */
+/* ---- 極簡頂部列 ---- */
 .topbar {
   background: var(--red);
   color: var(--on-red);
   padding: env(safe-area-inset-top, 0px) 16px 0;
   position: sticky;
   top: 0;
-  z-index: 35;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+  z-index: 40;
 }
 .topbar-inner {
-  max-width: 1180px;
+  max-width: 680px;
   margin: 0 auto;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 8px;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.brand svg { width: 32px; height: auto; flex: none; }
-.brand-title h1 { font-size: 1.18rem; line-height: 1.25; white-space: nowrap; }
-.brand-sub { font-size: 0.76rem; opacity: 0.9; display: flex; flex-wrap: wrap; gap: 6px; }
-.top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.icon-btn {
-  min-height: 38px;
-  padding: 0 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid rgba(255,255,255,0.32);
-  background: rgba(255,255,255,0.12);
-  color: var(--on-red);
-  font-size: 0.88rem;
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand h1 { font-size: 1.08rem; font-weight: 700; white-space: nowrap; }
+.ver-btn {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  font-size: 0.73rem;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  white-space: nowrap;
 }
-.icon-btn:hover { background: rgba(255,255,255,0.22); }
+.ver-btn.has-upd { background: #FFE066; color: #261818; border-color: #FFE066; }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+.ghost-top-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 0;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.ghost-top-btn:hover { background: rgba(255,255,255,0.24); }
 
-/* ---- Context Status Strip ---- */
-.status-strip {
-  max-width: 1180px;
-  margin: 12px auto 0;
-  padding: 0 16px;
+/* ---- 主容器（單欄置中，乾淨不擁擠）---- */
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px 14px calc(40px + env(safe-area-inset-bottom, 0px));
 }
-.status-pill-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 14px;
+
+/* ---- 分頁切換 ---- */
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  background: var(--fill);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.tab-btn {
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tx2);
+}
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--tx);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* ---- 卡片與表單基礎 ---- */
+.card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
-}
-.status-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.86rem;
-}
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--fill);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.pill.holiday { background: var(--red-soft); color: var(--red-tx); }
-.pill.ok { background: var(--green-soft); color: var(--green); }
-.pill.warn { background: var(--warn-soft); color: var(--warn); }
-
-/* ---- Settings Drawer ---- */
-.settings-panel {
-  max-width: 1180px;
-  margin: 10px auto 0;
-  padding: 0 16px;
-}
-.settings-card {
-  background: var(--surface);
-  border: 1px solid var(--field-line);
   border-radius: var(--r-lg);
-  padding: 16px;
-  box-shadow: var(--shadow);
+  padding: 14px 16px;
 }
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  margin-top: 12px;
-}
-.field-group { display: grid; gap: 6px; }
-.field-group label { font-size: 0.86rem; font-weight: 600; color: var(--tx2); }
+.card + .card { margin-top: 12px; }
 
-/* ---- Form Controls & Buttons ---- */
 .input, select.input {
-  min-height: var(--tap);
+  height: 42px;
   width: 100%;
   padding: 0 12px;
   border: 1px solid var(--field-line);
@@ -219,599 +186,408 @@ button { cursor: pointer; }
   font-size: 1rem;
 }
 .btn {
-  min-height: var(--tap);
+  height: 42px;
   padding: 0 14px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line);
   background: var(--fill);
   color: var(--tx);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
-  transition: background 0.18s;
 }
 .btn:hover { background: var(--fill-hover); }
-.btn-sm { min-height: 34px; padding: 0 10px; font-size: 0.84rem; }
-.btn-primary {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--on-red);
-}
+.btn-sm { height: 32px; padding: 0 10px; font-size: 0.82rem; }
+.btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-primary:hover { background: var(--red-dark); }
-.btn-outline-red {
-  background: var(--surface);
-  border: 1.5px solid var(--red);
-  color: var(--red-tx);
-}
-.btn-outline-red:hover { background: var(--red-soft); }
-.btn-link {
+.btn-text {
   border: 0;
   background: none;
-  color: var(--red-tx);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding: 4px 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.check-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 0;
-  cursor: pointer;
-}
-.check-row input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  accent-color: var(--red);
-  flex: none;
-}
-
-/* ---- Navigation Tabs ---- */
-.nav-tabs {
-  max-width: 1180px;
-  margin: 14px auto 0;
-  padding: 0 16px;
-}
-.tab-bar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  background: var(--fill);
-  border-radius: var(--r-md);
-}
-.tab-btn {
-  min-height: 42px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  font-weight: 600;
-  font-size: 0.95rem;
   color: var(--tx2);
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 4px 6px;
 }
-.tab-btn[aria-selected="true"] {
-  background: var(--surface);
-  color: var(--tx);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-}
+.btn-text.accent { color: var(--red-tx); }
 
-/* ---- Main Layout ---- */
-.workspace {
-  max-width: 1180px;
-  margin: 16px auto 0;
-  padding: 0 16px calc(120px + env(safe-area-inset-bottom, 0px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-@media (min-width: 980px) {
-  .workspace.has-sidebar {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-  .workspace { padding-bottom: 48px; }
-  .mobile-float-bar { display: none !important; }
-}
-
-.card {
+/* ---- 置頂極簡結果看板 (Hero Verdict) ---- */
+.verdict-hero {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
 }
-.card + .card { margin-top: 14px; }
-.section-head {
+.verdict-hero.is-switch { border-color: var(--red); }
+.verdict-hero.is-stay { border-color: var(--green); }
+
+.context-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--tx2);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
-.section-head h2 { font-size: 1.1rem; }
+.inline-select {
+  border: 0;
+  background: var(--fill);
+  color: var(--tx);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
 
-/* ---- Search & Autocomplete ---- */
+.hero-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-plan {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--red-tx);
+}
+.hero-plan.stay { color: var(--green); }
+.hero-plan.idle { font-size: 1.15rem; color: var(--tx2); font-weight: 600; }
+.hero-pts { font-size: 1.25rem; }
+.hero-sub {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--tx2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rank-drawer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.rank-drawer summary {
+  font-size: 0.82rem;
+  color: var(--tx2);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+.rank-drawer summary::-webkit-details-marker { display: none; }
+.rank-list { list-style: none; display: grid; gap: 6px; margin-top: 10px; }
+.rank-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.4rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.rank-row.top { font-weight: 700; color: var(--red-tx); }
+.rank-track { height: 8px; background: var(--fill); border-radius: 99px; overflow: hidden; }
+.rank-fill { height: 100%; background: var(--bar-bg); border-radius: 99px; }
+.rank-row.top .rank-fill { background: var(--red); }
+.rank-pts { text-align: right; color: var(--tx); }
+
+/* ---- 搜尋與常用捷徑 ---- */
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search-row { display: flex; gap: 8px; }
 .sugg-box {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  max-height: 340px;
+  left: 0; right: 0; top: calc(100% + 4px);
+  z-index: 35;
+  max-height: 300px;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--field-line);
   border-radius: var(--r-md);
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
 }
 .sugg-item {
   width: 100%;
-  min-height: 46px;
-  padding: 8px 14px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 0;
   border-top: 1px solid var(--line);
   background: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   text-align: left;
+  font-size: 0.94rem;
 }
 .sugg-item:first-child { border-top: 0; }
-.sugg-item:hover, .sugg-item:focus-visible { background: var(--fill); }
-.sugg-meta { font-size: 0.78rem; color: var(--tx2); flex: none; }
-.sugg-note {
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
-  background: var(--warn-soft);
-  color: var(--warn);
-  font-size: 0.82rem;
-}
+.sugg-item:hover { background: var(--fill); }
+.sugg-note { padding: 8px 12px; background: var(--warn-soft); color: var(--warn); font-size: 0.78rem; border-top: 1px solid var(--line); }
 
-/* ---- Chips ---- */
-.chips {
+.quick-bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-top: 10px;
 }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip {
-  min-height: 34px;
-  padding: 4px 12px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-2);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-.chip:hover { background: var(--fill-hover); }
-.chip[aria-pressed="true"] {
-  background: var(--red-soft);
-  border-color: var(--red);
-  color: var(--red-tx);
-  font-weight: 600;
-}
-
-/* ---- Alerts & Notices ---- */
-.alert {
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  font-size: 0.86rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.alert-warn { background: var(--warn-soft); color: var(--warn); }
-.alert-info { background: var(--blue-soft); color: var(--blue); }
-.alert-ok { background: var(--green-soft); color: var(--green); }
-
-/* ---- Purchase List ---- */
-.purchase-item {
-  border-top: 1px solid var(--line);
-  padding: 12px 0;
-}
-.purchase-item:first-child { border-top: 0; padding-top: 4px; }
-.purchase-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-}
-.purchase-title { font-weight: 700; font-size: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.purchase-controls {
-  display: grid;
-  grid-template-columns: 135px minmax(0, 1fr) auto;
-  gap: 8px;
-  margin-top: 8px;
-  align-items: center;
-}
-@media (max-width: 520px) {
-  .purchase-controls {
-    grid-template-columns: 118px minmax(0, 1fr) auto;
-  }
-}
-.money-box {
-  display: flex;
-  align-items: center;
   gap: 4px;
-  padding: 0 10px;
-  border: 1px solid var(--field-line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  min-height: 40px;
 }
-.money-box span { font-size: 0.85rem; color: var(--tx2); }
-.money-box input {
-  border: 0;
-  background: none;
-  width: 100%;
-  min-width: 0;
-  outline: 0;
-  font-size: 1rem;
-}
-.pts-badge {
-  font-size: 1.15rem;
-  color: var(--red-tx);
-  white-space: nowrap;
-}
-.pay-tip-bar {
-  margin-top: 8px;
-  padding: 7px 10px;
-  border-radius: var(--r-sm);
-  background: var(--blue-soft);
-  color: var(--blue);
-  font-size: 0.83rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.purchase-detail {
-  margin-top: 10px;
+.chip[aria-pressed="true"] { background: var(--red-soft); border-color: var(--red); color: var(--red-tx); font-weight: 600; }
+
+/* ---- 免打字匯入迷你面板 ---- */
+.sub-panel {
+  margin-top: 12px;
   padding: 12px;
   border-radius: var(--r-md);
   background: var(--surface-2);
+  border: 1px solid var(--line);
   display: grid;
   gap: 10px;
-  font-size: 0.88rem;
 }
-.cat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 8px;
-  margin-top: 6px;
-}
-.cat-btn {
+.mini-tabs { display: flex; gap: 6px; }
+.import-textarea {
+  height: 96px;
   padding: 8px 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  text-align: left;
-}
-.cat-btn[aria-pressed="true"] {
-  border-color: var(--red);
-  background: var(--red-soft);
-}
-.cat-btn b { display: block; font-size: 0.9rem; }
-.cat-btn small { display: block; font-size: 0.75rem; color: var(--tx2); }
-
-/* ---- Verdict Sidebar / Card ---- */
-.verdict-card {
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: 20px;
-  position: sticky;
-  top: 72px;
-}
-.verdict-eyebrow { font-size: 0.85rem; color: var(--tx2); font-weight: 600; }
-.verdict-plan {
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: var(--red-tx);
-  line-height: 1.2;
-  margin: 6px 0 8px;
-}
-.verdict-plan.stay { color: var(--green); }
-.verdict-plan.muted-plan { font-size: 1.25rem; color: var(--tx2); }
-.verdict-advice {
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  font-size: 0.88rem;
-  font-weight: 600;
-  margin: 10px 0 14px;
-}
-.verdict-advice.stay { background: var(--green-soft); color: var(--green); }
-.verdict-advice.switch { background: var(--red-soft); color: var(--red-tx); }
-.verdict-advice.none { background: var(--fill); color: var(--tx2); }
-
-.rank-list { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
-.rank-row {
-  display: grid;
-  grid-template-columns: 4.8rem minmax(0, 1fr) 4.4rem;
-  align-items: center;
-  gap: 8px;
+  resize: vertical;
   font-size: 0.9rem;
 }
-.rank-row.top { font-weight: 700; }
-.rank-track {
-  height: 10px;
-  background: var(--fill);
-  border-radius: 999px;
-  overflow: hidden;
+.preview-list { list-style: none; display: grid; gap: 5px; max-height: 180px; overflow-y: auto; }
+.preview-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px; border-radius: 6px; background: var(--surface); font-size: 0.84rem;
 }
-.rank-fill {
-  height: 100%;
-  background: var(--bar-bg);
-  border-radius: 999px;
-}
-.rank-row.top .rank-fill { background: var(--red); }
-.rank-pts { text-align: right; line-height: 1.2; }
-.rank-pts small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--tx3); }
 
-/* Mobile Floating Verdict Bar */
-.mobile-float-bar {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  z-index: 32;
-  background: var(--red);
-  color: var(--on-red);
-  border-radius: var(--r-lg);
-  padding: 12px 16px;
+/* ---- 極簡單行消費清單 ---- */
+.notice-strip {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  font-size: 0.83rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 8px 24px rgba(215, 12, 24, 0.35);
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.mobile-float-bar.stay-bar { background: #146C43; box-shadow: 0 8px 24px rgba(20, 108, 67, 0.35); }
-.mobile-float-bar small { display: block; font-size: 0.78rem; opacity: 0.92; }
-.mobile-float-bar strong { display: block; font-size: 1.15rem; }
-.mobile-float-bar .btn { background: #FFFFFF; color: #2D1819; border: 0; min-height: 38px; }
+.notice-info { background: var(--blue-soft); color: var(--blue); }
+.notice-ok { background: var(--green-soft); color: var(--green); }
+.notice-warn { background: var(--warn-soft); color: var(--warn); }
 
-/* ---- Lookup Result & Matrix ---- */
-.best-grid {
+.item-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.item-row:first-child { border-top: 0; padding-top: 2px; }
+.item-line {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin: 12px 0;
+  grid-template-columns: minmax(0, 1fr) 92px 94px 52px 28px;
+  gap: 6px;
+  align-items: center;
 }
-.best-box {
-  padding: 14px;
-  border-radius: var(--r-md);
-  border: 1.5px solid var(--line);
-  background: var(--surface-2);
+@media (max-width: 400px) {
+  .item-line {
+    grid-template-columns: minmax(0, 1fr) 82px 84px 46px 26px;
+    gap: 4px;
+  }
 }
-.best-box.highlight {
-  border-color: var(--red);
-  background: var(--red-soft);
-}
-.best-box .big { font-size: 1.35rem; font-weight: 800; display: block; margin: 4px 0; }
-
-.table-wrap { overflow-x: auto; margin-top: 8px; }
-table.matrix-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.matrix-table th, .matrix-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-  text-align: right;
+.item-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
+.item-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.amt-input {
+  height: 36px;
+  width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--surface);
+  text-align: right;
+  font-size: 1rem;
+}
+.pay-select {
+  height: 36px;
+  width: 100%;
+  padding: 0 4px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.84rem;
+}
+.item-pts {
+  text-align: right;
+  font-size: 0.95rem;
+  color: var(--red-tx);
+  white-space: nowrap;
+}
+.more-btn {
+  height: 32px;
+  width: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tx2);
+  font-weight: 700;
+  padding: 0;
+}
+.more-btn:hover { background: var(--fill); }
+
+.item-hint {
+  margin-top: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 0.79rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-hint.tip { background: var(--blue-soft); color: var(--blue); }
+.item-hint.warn { background: var(--warn-soft); color: var(--warn); }
+
+.item-detail {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 0.84rem;
+  display: grid;
+  gap: 8px;
+}
+.cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+/* ---- 查店家極簡卡片 ---- */
+.lookup-hero {
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--red-soft);
+  border: 1.5px solid var(--red);
+  margin: 10px 0;
+}
+.lookup-hero .big { font-size: 1.4rem; font-weight: 800; color: var(--red-tx); display: block; margin: 2px 0; }
+.table-wrap { overflow-x: auto; }
+.matrix-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.matrix-table th, .matrix-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 .matrix-table th:first-child, .matrix-table td:first-child { text-align: left; }
 .matrix-table td.top-cell { color: var(--red-tx); font-weight: 800; }
 .matrix-table td.zero-cell { color: var(--tx3); }
 
-/* ---- Accordion / Plans Overview & FAQ ---- */
-details.acc {
-  border-top: 1px solid var(--line);
-  padding: 4px 0;
-}
+/* ---- 手風琴與設定面板 ---- */
+details.acc { border-top: 1px solid var(--line); }
 details.acc:first-child { border-top: 0; }
 details.acc summary {
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  list-style: none;
+  min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.93rem; list-style: none;
 }
 details.acc summary::-webkit-details-marker { display: none; }
-details.acc summary::after {
-  content: "＋";
-  font-weight: 700;
-  color: var(--tx2);
-}
+details.acc summary::after { content: "＋"; color: var(--tx3); }
 details.acc[open] summary::after { content: "－"; }
-.acc-body {
-  padding: 4px 0 14px;
-  font-size: 0.92rem;
-  color: var(--tx2);
-  display: grid;
-  gap: 8px;
-}
-.channel-item {
-  padding: 8px 12px;
-  background: var(--surface-2);
-  border-radius: var(--r-sm);
-}
-.channel-item b { color: var(--tx); }
+.acc-body { padding: 2px 0 12px; font-size: 0.86rem; color: var(--tx2); display: grid; gap: 8px; }
 
-.my-store-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px auto;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-}
-
-/* ---- Smart Import & iPhone Shortcut Guide ---- */
-.import-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.import-box {
-  margin-bottom: 14px;
-  padding: 14px;
-  border-radius: var(--r-md);
-  border: 1.5px solid var(--field-line);
-  background: var(--surface-2);
-  display: grid;
-  gap: 10px;
-}
-.import-textarea {
-  min-height: 112px;
-  padding: 10px 12px;
-  resize: vertical;
-  line-height: 1.5;
-  font-family: var(--font);
-}
-.preview-list {
-  list-style: none;
-  display: grid;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-.preview-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: 0.86rem;
-}
-.guide-step {
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.url-chip {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--fill);
-  font-size: 0.78rem;
-  word-break: break-all;
-}
+.check-line { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; cursor: pointer; }
+.check-line input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.url-chip { display: block; padding: 6px 8px; border-radius: 6px; background: var(--surface); font-size: 0.76rem; word-break: break-all; margin: 4px 0; border: 1px solid var(--line); }
 
 </style>
 </head>
 <body>
+  <!-- 極簡頂部列（含即時版本檢查按鈕） -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256">
-          <rect width="386" height="256" rx="30" fill="#EAEDEF"/>
-          <path fill="#55595A" d="M0 37h386v48H0z"/>
-          <g fill="#9FA3A4">
-            <rect x="45" y="208" width="65" height="14" rx="7"/>
-            <rect x="122" y="208" width="65" height="14" rx="7"/>
-          </g>
-          <path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/>
-        </svg>
-        <div class="brand-title">
-          <h1>Richart 權益聰明切 Pro</h1>
-          <p class="brand-sub">
-            <span>非官方整合優化版</span>
-            <span>・規則確認 <span id="rulesDate">2026/12/24</span></span>
-          </p>
-        </div>
+        <h1>Richart 聰明切</h1>
+        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.2.0</button>
       </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="themeBtn" aria-label="切換深淺色主題">🌙</button>
-        <button type="button" class="icon-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsDrawer">⚙ 設定</button>
+        <button type="button" class="ghost-top-btn" id="themeBtn" aria-label="切換深淺色">🌙</button>
+        <button type="button" class="ghost-top-btn" id="settingsBtn" aria-expanded="false">設定</button>
       </div>
     </div>
   </header>
 
-  <!-- 即時狀態摘要列 -->
-  <div class="status-strip">
-    <div class="status-pill-bar">
-      <div class="status-tags" id="statusTags"></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="btn-link" id="quickTodayBtn" hidden>回到今天</button>
-        <button type="button" class="btn-link" id="quickPlanBtn">改目前方案／日期</button>
+  <div class="container">
+    <!-- 設定面板（平時隱藏，點右上角「設定」才展開） -->
+    <section id="settingsPanel" class="card" style="margin-bottom:12px" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="font-size:1rem">設定與紀錄</h2>
+        <button type="button" class="btn btn-sm" id="closeSettingsBtn">完成</button>
       </div>
-    </div>
-  </div>
 
-  <!-- 設定抽屜 -->
-  <section class="settings-panel" id="settingsDrawer" hidden aria-label="全局設定">
-    <div class="settings-card">
-      <div class="section-head">
-        <h2>卡片狀態與試算設定</h2>
-        <button type="button" class="btn btn-sm" id="closeSettingsBtn">收合完成</button>
-      </div>
-      <div class="settings-grid">
-        <div class="field-group">
-          <label for="currentPlanSelect">App 目前套用方案（同分時優先保留，省下切換次數）</label>
-          <select id="currentPlanSelect" class="input"></select>
-          <span class="small" id="currentPlanWarn"></span>
-        </div>
-        <div class="field-group">
-          <label for="dateInput">消費日期（2026/07/01 – 2027/12/31）</label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="date" id="dateInput" class="input" min="2026-07-01" max="2027-12-31">
-            <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:0.9rem;cursor:pointer">
-              <input type="checkbox" id="holidayCheck" style="width:18px;height:18px;accent-color:var(--red)">
-              <span>假日</span>
+      <div style="display:grid;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <label for="dateInput" class="muted">消費日期</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="date" id="dateInput" class="input" style="width:auto;height:36px" min="2026-07-01" max="2027-12-31">
+            <label style="display:flex;align-items:center;gap:4px;font-size:0.86rem;cursor:pointer">
+              <input type="checkbox" id="holidayCheck" style="accent-color:var(--red)"> 假日
             </label>
+            <button type="button" class="btn-text accent" id="todayBtn" hidden>回今天</button>
           </div>
-          <span class="small" id="holidayDesc"></span>
         </div>
-      </div>
+        <p class="small" id="holidayDesc"></p>
 
-      <div class="settings-grid" style="margin-top:12px">
-        <label class="check-row" for="lv2Check">
+        <label class="check-line" for="lv2Check">
           <input type="checkbox" id="lv2Check" checked>
           <span>
-            <b>已設定台新帳戶自動扣繳（LEVEL 2）</b>
-            <span class="small" style="display:block">未勾選時以 LEVEL 1 計算（各切換方案加碼最高封頂 1.3%，且不適用 LINE Pay 加碼券）</span>
+            <b style="font-size:0.9rem">已設定台新帳戶自動扣繳（LEVEL 2）</b>
+            <span class="small" style="display:block">未勾選時各方案最高封頂 1.3%</span>
           </span>
         </label>
-        <label class="check-row" for="lpCouponCheck">
+
+        <label class="check-line" for="lpCouponCheck">
           <input type="checkbox" id="lpCouponCheck">
           <span>
-            <b id="lpCouponTitle">當月 LINE Pay 加碼券</b>
+            <b style="font-size:0.9rem" id="lpCouponTitle">當月 LINE Pay 加碼券</b>
             <span class="small" id="lpCouponDesc" style="display:block"></span>
           </span>
         </label>
       </div>
 
-      <details class="acc" style="margin-top:12px">
-        <summary>我的自訂店家與分類覆寫</summary>
+      <details class="acc" style="margin-top:8px">
+        <summary>最近 7 天歸檔紀錄</summary>
+        <div class="acc-body" id="historyBox"></div>
+      </details>
+
+      <details class="acc">
+        <summary>我的自訂店家</summary>
         <div class="acc-body">
-          <p class="small">可預先新增常去的清單外店家，或修改推測店家的回饋類型（若實測某分店走聯卡小額無回饋，可設為「沒有回饋」）。</p>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px">
-            <input type="text" id="newStoreName" class="input" placeholder="輸入自訂店名" autocomplete="off">
-            <select id="newStoreCat" class="input"></select>
-            <button type="button" class="btn btn-outline-red" id="addCustomStoreBtn">新增</button>
+          <div style="display:grid;grid-template-columns:1fr 104px auto;gap:6px">
+            <input type="text" id="newStoreName" class="input" style="height:36px" placeholder="新增店名">
+            <select id="newStoreCat" class="input" style="height:36px"></select>
+            <button type="button" class="btn btn-sm" id="addCustomStoreBtn">新增</button>
           </div>
           <p class="small" id="customStoreMsg" hidden></p>
           <div id="customStoreList"></div>
@@ -819,243 +595,180 @@ details.acc[open] summary::after { content: "－"; }
       </details>
 
       <details class="acc">
-        <summary>資料備份匯出／匯入（純本機儲存）</summary>
+        <summary>版本資訊與備份</summary>
         <div class="acc-body">
-          <p class="small">所有消費紀錄與自訂店家僅保存在您的瀏覽器 <code>localStorage</code>，不會傳送至任何外部伺服器。</p>
+          <p class="small">目前版本：<b id="aboutVer">v2.2.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button type="button" class="btn btn-sm" id="exportBtn">⬇ 匯出 JSON 備份</button>
+            <button type="button" class="btn btn-sm" id="forceRefreshBtn">🔄 強制重抓最新版本</button>
+            <button type="button" class="btn btn-sm" id="exportBtn">匯出備份</button>
             <label class="btn btn-sm" style="cursor:pointer">
-              ⬆ 匯入 JSON 備份
-              <input type="file" id="importInput" accept="application/json" hidden>
+              匯入備份 <input type="file" id="importInput" accept="application/json" hidden>
             </label>
           </div>
         </div>
       </details>
-    </div>
-  </section>
+    </section>
 
-  <!-- 功能分頁列 -->
-  <nav class="nav-tabs" aria-label="主要功能">
-    <div class="tab-bar" role="tablist">
-      <button type="button" class="tab-btn" role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc">🧾 今日試算</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup">🔍 查店家</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-plans" aria-selected="false" aria-controls="panel-plans">📚 方案總覽 &amp; FAQ</button>
-    </div>
-  </nav>
+    <!-- 三格乾淨分頁 -->
+    <nav class="tab-bar" role="tablist" aria-label="功能切換">
+      <button type="button" class="tab-btn" role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc">今日試算</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup">查店家</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-plans" aria-selected="false" aria-controls="panel-plans">方案與說明</button>
+    </nav>
 
-  <p id="loadError" class="alert alert-warn" style="max-width:1180px;margin:16px auto" hidden></p>
+    <p id="loadError" class="notice-strip notice-warn" hidden></p>
 
-  <!-- 主工作區 -->
-  <div class="workspace has-sidebar" id="workspace">
-    <main>
-      <!-- 分頁 1：今日試算 -->
-      <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
-        <div class="card">
-          <div class="section-head" style="flex-wrap:wrap">
-            <h2>新增今日刷卡／行動支付消費</h2>
-            <div class="import-toolbar">
-              <button type="button" class="btn btn-sm btn-outline-red" id="openPasteModalBtn">📋 貼上通知／文字</button>
-              <label class="btn btn-sm btn-outline-red" style="cursor:pointer">
-                🖼 選截圖辨識
-                <input type="file" id="ocrImageInput" accept="image/*" hidden>
-              </label>
-              <button type="button" class="btn btn-sm" id="openShortcutGuideBtn">📱 iPhone 捷徑教學</button>
-            </div>
-          </div>
-
-          <!-- 智慧貼上與截圖辨識面板 -->
-          <div id="smartImportPanel" class="import-box" hidden>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <b>⚡ 免打字智慧批次匯入</b>
-              <div style="display:flex;gap:6px">
-                <button type="button" class="btn btn-sm" id="readClipboardBtn">📥 讀取剪貼簿</button>
-                <button type="button" class="btn btn-sm" id="closeImportPanelBtn">✕ 關閉</button>
-              </div>
-            </div>
-            <p class="small">可貼上<b>台新 LINE 刷卡通知</b>、<b>Richart 未出帳明細（iPhone 截圖長按拷貝原況文字）</b>、或隨手輸入 <code>全家 120 台新pay</code>（一行一筆）。亦會自動辨識 <code>連加*</code>（LINE Pay）、<code>優食台灣</code>（Uber Eats）等簽單名稱！</p>
-            <div id="ocrStatusMsg" class="alert alert-info" hidden></div>
-            <textarea id="importTextarea" class="input import-textarea" rows="5" placeholder="貼上刷卡通知或明細文字，例如：&#10;您尾號8899信用卡於12/25消費NT$120，特店：台新Pay-全家便利商店&#10;連加*50嵐 $65&#10;海底撈火鍋信義店 NT$1,580"></textarea>
-            <div id="importPreviewBox"></div>
-            <div style="display:flex;justify-content:flex-end;gap:8px">
-              <button type="button" class="btn btn-sm" id="clearImportTextBtn">清空文字</button>
-              <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn" disabled>＋ 匯入消費</button>
-            </div>
-          </div>
-
-          <!-- iPhone 捷徑自動化設定精靈 -->
-          <div id="shortcutGuidePanel" class="import-box" hidden>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <b>📱 iPhone 免打字捷徑設定（3 分鐘一次搞定）</b>
-              <button type="button" class="btn btn-sm" id="closeShortcutGuideBtn">✕ 關閉</button>
-            </div>
-
-            <div class="guide-step">
-              <b>做法 A：Apple Pay 感應刷完「全自動帶入」（推薦常刷 Apple Pay）</b>
-              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
-                <li>打開 iPhone 內建「<b>捷徑</b>」App → 點下方「<b>自動化</b>」→ 右上角「<b>＋</b>」。</li>
-                <li>選「<b>交易</b>（或錢包）」→ 勾選您的<b>台新 Richart 卡</b> → 改選「<b>立即執行</b>」→ 下一步 → 新增空白自動化動作。</li>
-                <li>加入動作「<b>打開網址</b>」，貼上下方專屬網址，並把 <code>商家名稱</code> 與 <code>金額數字</code> 位置點一下替換為捷徑的「<b>交易 → 商家</b>」與「<b>交易 → 金額（或名稱）</b>」變數即可！</li>
-              </ol>
-              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-                <code class="url-chip" id="applePayUrlSample"></code>
-                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="applepay">複製 Apple Pay 網址範本</button>
-              </div>
-            </div>
-
-            <div class="guide-step">
-              <b>做法 B：Richart／LINE 明細截圖「0.2 秒極速辨識」（連台新Pay、網購都通吃！）</b>
-              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
-                <li>在「<b>捷徑</b>」App 新增捷徑（命名為「匯入權益聰明切」），點上方資訊 <code>ⓘ</code> 開啟「<b>在分享表單中顯示</b>」（只勾影像）。</li>
-                <li>加入動作 1：「<b>從影像中擷取文字</b>」（使用 iPhone 原生離線中文辨識，超快超準）。</li>
-                <li>加入動作 2：「<b>URL 編碼</b>」（編碼「來自影像的文字」）。</li>
-                <li>加入動作 3：「<b>打開網址</b>」，貼上下方範本並把最後接上「<b>URL 編碼的文字</b>」變數。之後睡前在 Richart 明細<b>截一張圖 → 左下角分享 → 點此捷徑</b>就整頁匯入完成！</li>
-              </ol>
-              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-                <code class="url-chip" id="ocrUrlSample"></code>
-                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="ocr">複製截圖匯入網址範本</button>
-              </div>
-            </div>
-
-            <p class="small" style="color:var(--warn)">💡 <b>iOS 小提醒</b>：iPhone 的「Safari 瀏覽器」與「桌面主畫面 App」儲存空間是分開的。若使用捷徑「打開網址」自動累積整天消費，建議直接將 Safari 網頁加書籤查看；若偏好用「桌面主畫面 App」，可把捷徑最後一步改為「<b>拷貝至剪貼簿</b>」，打開桌面 App 點「<b>📋 貼上通知／文字 → 讀取剪貼簿</b>」即可一秒匯入！</p>
-          </div>
-
-          <div class="search-row">
-            <div class="search-wrap">
-              <input type="search" id="calcSearchInput" class="input" placeholder="輸入店家或別名（如：全家、家樂福、海底撈、星宇）" autocomplete="off" enterkeyhint="done" aria-label="搜尋店家加入今日消費">
-              <div id="calcSuggBox" class="sugg-box" hidden></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="calcAddBtn">＋ 加入</button>
-          </div>
-
-          <div style="margin-top:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <span class="muted">常用店家捷徑</span>
-              <div style="display:flex;gap:8px">
-                <button type="button" class="btn-link" id="resetFavBtn" hidden>恢復預設</button>
-                <button type="button" class="btn-link" id="editFavBtn">編輯</button>
-              </div>
-            </div>
-            <div class="chips" id="favChips"></div>
-          </div>
+    <!-- ==================== 分頁 1：今日試算 ==================== -->
+    <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+      <!-- 1. 置頂極簡答案卡 -->
+      <div class="verdict-hero" id="verdictHero">
+        <div class="context-bar">
+          <span id="contextDateText">今天</span>
+          <span>
+            App 目前：<select id="inlineCurrentPlan" class="inline-select" aria-label="目前套用方案"></select>
+          </span>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2>消費明細清單 <span class="muted" id="itemCountLabel"></span></h2>
-            <button type="button" class="btn-link" id="clearItemsBtn">全部清空</button>
-          </div>
-          <div id="calcNoticeBox"></div>
-          <div id="purchaseList"></div>
-        </div>
-      </section>
-
-      <!-- 分頁 2：查店家 -->
-      <section id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
-        <div class="card">
-          <div class="section-head">
-            <h2>結帳前秒查：怎麼刷、切哪個方案最划算？</h2>
-          </div>
-          <div class="search-wrap">
-            <input type="search" id="lookupSearchInput" class="input" placeholder="輸入店名、別名或通路（如：小七、麥當勞、Netflix、壽司郎、Uber）" autocomplete="off" aria-label="搜尋店家查詢最佳刷法">
-            <div id="lookupSuggBox" class="sugg-box" hidden></div>
-          </div>
-
-          <div style="margin-top:12px">
-            <span class="small" style="display:block;margin-bottom:6px">或直接點選清單外通用消費類型：</span>
-            <div class="chips" id="genericLookupChips">
-              <button type="button" class="chip" data-generic="一般餐廳（實體店）">🍽 國內一般餐廳</button>
-              <button type="button" class="chip" data-generic="其他手搖飲（未列名品牌）">🧋 未列名手搖飲／咖啡</button>
-              <button type="button" class="chip" data-generic="海外消費（外幣或海外商家）">✈️ 海外實體／外幣消費</button>
-              <button type="button" class="chip" data-generic="其他一般店家">🛍 國內其他一般店家</button>
-              <button type="button" class="chip" data-generic="保費（手動刷卡或線上投保）">🛡 保費（手動刷卡）</button>
-            </div>
-          </div>
+        <div class="hero-main">
+          <div class="hero-plan idle" id="verdictPlanName">尚未加入消費</div>
+          <div class="num hero-pts" id="verdictPtsText"></div>
         </div>
 
-        <div id="lookupResultBox"></div>
-      </section>
-
-      <!-- 分頁 3：方案總覽 & FAQ -->
-      <section id="panel-plans" role="tabpanel" aria-labelledby="tab-plans" hidden>
-        <div class="card">
-          <div class="section-head" style="flex-wrap:wrap">
-            <h2>台新 Richart 卡 7+1 權益方案完整通路一覽</h2>
-            <div class="chips" id="catalogSeasonSwitch">
-              <button type="button" class="chip" data-cseason="2026" aria-pressed="true">2026 版名單</button>
-              <button type="button" class="chip" data-cseason="2027" aria-pressed="false">2027 Q1（Chill刷 2.0）</button>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom:10px">每日限於 Richart Life App 轉換一次，當日 00:00–23:59 所有消費皆依最終方案計算（可消費完睡前再切）。</p>
-          <div id="planCatalogBox"></div>
+        <div class="hero-sub">
+          <span id="verdictAdviceText">輸入店家與金額，自動算 23:59 前切哪個最多點</span>
+          <button type="button" class="btn btn-sm" id="markSwitchedBtn" hidden>✓ 我已切好</button>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2>常見避坑指南（FAQ）</h2>
-          </div>
-          <details class="acc" open>
-            <summary>📲 如何加到 iPhone／Android 手機主畫面當獨立 App 離線使用？</summary>
-            <div class="acc-body">
-              <p><b>iPhone（Safari）</b>：點選瀏覽器底部的「<b>分享</b>」圖示（方框向上箭頭）→ 往下滑點選「<b>加入主畫面</b>」→ 點右上角「新增」。<br>
-              <b>Android（Chrome）</b>：點選右上角「<b>⋮</b>」選單 → 點選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。<br>
-              安裝後即可從手機桌面一鍵全螢幕開啟，即使在地下室餐廳或百貨美食街沒訊號也能離線查詢與試算！</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>1. 便利商店（7-11、全家、萊爾富、OK）與全聯怎麼刷才有回饋？</summary>
-            <div class="acc-body">
-              <p>四大超商與全聯／大全聯皆屬台新公告的「不回饋項目」。<b>唯一例外</b>是 <b>7-11 與全家使用「台新Pay」條碼付款</b>：切「Pay著刷」享 <b>3.8%</b>、切「天天刷」享 <b>3.3%</b>（實體卡、Apple Pay、LINE Pay 皆為 0 點）。萊爾富、OK、全聯、大全聯不論何種付款方式皆無回饋。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>2. 什麼是「聯卡中心小額支付名單」陷阱？為什麼麥當勞／八方雲集刷卡沒點數？</summary>
-            <div class="acc-body">
-              <p>台新官網明定「透過聯合信用卡處理中心（NCCC）小額支付平台之特約商店」不提供回饋（如麥當勞、肯德基、八方雲集、85度C、麻古茶坊等共 1.9 萬家門市）。本工具已內建完整 19,794 間分店名單自動預警；其中<b>麥當勞若改用台新Pay 掃描 TWQR 並切「Pay著刷」可拿 3.8%</b>！</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>3. LINE Pay 與街口支付可以搭配哪些方案？</summary>
-            <div class="acc-body">
-              <p><b>LINE Pay</b> 僅認列於 3 個方案：<b>Pay著刷（2.3%）</b>、<b>Chill刷（最高 10%）</b>、<b>假日刷（2%）</b>，以及天天刷的「LINE GO」例外；若在好饗刷餐廳、數趣刷網購或大筆刷百貨綁 LINE Pay 結帳，只剩一般消費 0.3%！每月另領 LINE Pay 加碼券可額外疊加（2026 年 +1.5% 上限 500 點；2027 Q1 +0.7% 上限 300 點）。<b>街口支付、全支付</b>等其他第三方錢包綁卡則一律僅享一般 0.3%。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>4. 2027 年 1–3 月「Chill刷 2.0」有哪些重大變動？</summary>
-            <div class="acc-body">
-              <p>2027/1/1–2027/3/31 期間：<b>新增 10%</b> 壽司郎、藏壽司、起家雞、bb.q CHICKEN、橋村炸雞、路易莎、一沐日、可不可熟成茶行、大茗、青山等；<b>新增 5%</b> 寵物公園、魚中魚、汪喵星球、怪獸部落、眠豆腐、HAY、瑪黑家居、UR LIVING 等；<b>移除名單</b>包含饗饗、NAGOMI、CAFE ACME、Apple 直營、Studio A、GoPro、淘寶、PUMA、HOKA、Salomon 等（本工具切換日期至 2027 年會自動套用新名單）。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>5. 台新 Point 點數是怎麼捨去的？為什麼有時候算出來不用切方案？</summary>
-            <div class="acc-body">
-              <p>台新 Point 採<b>「逐筆計算、小數點後無條件捨去」</b>（例如單筆 NT$65 × 3.3% = 2.145 → 實拿 2 點）。由於每天只能切換一次方案，若您 App 目前停留的方案與其他方案算出來的總點數相同，本工具會優先建議<b>「不用切」</b>，幫您保留當日切換額度以備臨時加刷！</p>
-            </div>
-          </details>
-        </div>
-      </section>
-    </main>
-
-    <!-- 右側常駐試算看板（桌機顯示於側欄，手機可點擊底部懸浮條展開跳至看板） -->
-    <aside id="verdictSidebar" aria-label="今日切換建議看板">
-      <div class="verdict-card">
-        <p class="verdict-eyebrow" id="verdictEyebrow">今日切換建議</p>
-        <div class="verdict-plan" id="verdictPlanName">—</div>
-        <div id="verdictTotalLine" class="muted"></div>
-        <div class="verdict-advice none" id="verdictAdviceBox"></div>
-        <h3 style="font-size:0.9rem;color:var(--tx2);margin-top:8px">各方案可得台新 Point 排行</h3>
-        <ol class="rank-list" id="verdictRankList"></ol>
-        <p class="small" id="verdictFootnote" style="margin-top:14px"></p>
+        <details class="rank-drawer" id="rankDrawer">
+          <summary><span>查看 8 方案點數排行</span><span>▾</span></summary>
+          <ol class="rank-list" id="verdictRankList"></ol>
+        </details>
       </div>
-    </aside>
-  </div>
 
-  <!-- 手機底部懸浮建議列 -->
-  <div class="mobile-float-bar" id="mobileFloatBar">
-    <div>
-      <small id="mobileBarEyebrow">今日建議</small>
-      <strong id="mobileBarMain">尚未輸入消費</strong>
-    </div>
-    <button type="button" class="btn btn-sm" id="mobileBarScrollBtn">看排行</button>
+      <!-- 2. 新增消費與免打字匯入 -->
+      <div class="card">
+        <div class="search-row">
+          <div class="search-wrap">
+            <input type="search" id="calcSearchInput" class="input" placeholder="輸入店家，例：全家、海底撈…" autocomplete="off" enterkeyhint="done">
+            <div id="calcSuggBox" class="sugg-box" hidden></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="calcAddBtn">加入</button>
+        </div>
+
+        <div class="quick-bar">
+          <span class="small">常用店家 <button type="button" class="btn-text" id="editFavBtn" style="padding:0 4px;font-size:0.78rem">編輯</button> <button type="button" class="btn-text accent" id="resetFavBtn" style="padding:0 4px;font-size:0.78rem" hidden>重設</button></span>
+          <button type="button" class="btn-text accent" id="toggleImportBtn">⚡ 免打字匯入</button>
+        </div>
+        <div class="chips" id="favChips"></div>
+
+        <!-- 免打字匯入抽屜（平時隱藏，點「⚡ 免打字匯入」才展開） -->
+        <div id="importDrawer" class="sub-panel" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="mini-tabs">
+              <button type="button" class="chip" data-imode="paste" aria-pressed="true">貼上文字</button>
+              <label class="chip" style="cursor:pointer">
+                選截圖辨識 <input type="file" id="ocrImageInput" accept="image/*" hidden>
+              </label>
+              <button type="button" class="chip" data-imode="shortcut" aria-pressed="false">iPhone 捷徑</button>
+            </div>
+            <button type="button" class="btn-text" id="closeImportBtn">收合</button>
+          </div>
+
+          <!-- 模式：貼上／OCR 預覽 -->
+          <div id="importPasteView" style="display:grid;gap:8px">
+            <div id="ocrStatusMsg" class="notice-strip notice-info" style="margin:0" hidden></div>
+            <textarea id="importTextarea" class="input import-textarea" placeholder="貼上台新 LINE 刷卡通知、截圖原況文字，或直接打：全家 120 台新pay"></textarea>
+            <div id="importPreviewBox"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button type="button" class="btn btn-sm" id="readClipboardBtn">讀取剪貼簿</button>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm" id="clearImportTextBtn">清空</button>
+                <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn" disabled>匯入</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模式：iPhone 捷徑極簡步驟 -->
+          <div id="importShortcutView" style="display:grid;gap:8px;font-size:0.84rem" hidden>
+            <div>
+              <b>A. Apple Pay 刷完自動記</b>
+              <p class="muted">捷徑 App → 自動化 →「交易」勾台新卡（立即執行）→「打開網址」填入：</p>
+              <code class="url-chip" id="applePayUrlSample"></code>
+              <button type="button" class="btn btn-sm" data-copy-url="applepay">複製網址範本</button>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:8px">
+              <b>B. Richart 明細截圖 0.2 秒匯入</b>
+              <p class="muted">新增捷徑（開啟分享表單）→「從影像中擷取文字」→「URL 編碼」→「打開網址」接在下方網址後：</p>
+              <code class="url-chip" id="ocrUrlSample"></code>
+              <button type="button" class="btn btn-sm" data-copy-url="ocr">複製截圖網址</button>
+            </div>
+            <p class="small">※ Safari 與桌面主畫面 App 資料獨立；若用桌面 App，捷徑最後一步改「拷貝至剪貼簿」再點「讀取剪貼簿」即可。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 極簡消費清單 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 style="font-size:0.98rem">今日明細 <span class="muted" id="itemCountLabel"></span></h2>
+          <button type="button" class="btn-text" id="clearItemsBtn">清空</button>
+        </div>
+        <div id="calcNoticeBox"></div>
+        <div id="purchaseList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：查店家 ==================== -->
+    <section id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+      <div class="card">
+        <div class="search-wrap">
+          <input type="search" id="lookupSearchInput" class="input" placeholder="輸入店名查刷法，例：小七、麥當勞、壽司郎…" autocomplete="off">
+          <div id="lookupSuggBox" class="sugg-box" hidden></div>
+        </div>
+        <div class="chips" id="genericLookupChips">
+          <button type="button" class="chip" data-generic="一般餐廳（實體店）">一般餐廳</button>
+          <button type="button" class="chip" data-generic="其他手搖飲（未列名品牌）">手搖飲／咖啡</button>
+          <button type="button" class="chip" data-generic="海外消費（外幣或海外商家）">海外消費</button>
+          <button type="button" class="chip" data-generic="其他一般店家">一般店家</button>
+          <button type="button" class="chip" data-generic="保費（手動刷卡或線上投保）">保費</button>
+        </div>
+      </div>
+      <div id="lookupResultBox" style="margin-top:12px"></div>
+    </section>
+
+    <!-- ==================== 分頁 3：方案與說明 ==================== -->
+    <section id="panel-plans" role="tabpanel" aria-labelledby="tab-plans" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h2 style="font-size:1rem">7+1 權益方案通路</h2>
+          <div class="chips" style="margin:0" id="catalogSeasonSwitch">
+            <button type="button" class="chip" data-cseason="2026" aria-pressed="true">2026</button>
+            <button type="button" class="chip" data-cseason="2027" aria-pressed="false">2027 Chill 2.0</button>
+          </div>
+        </div>
+        <div id="planCatalogBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;margin-bottom:6px">常見問題</h2>
+        <details class="acc">
+          <summary>如何加到 iPhone 主畫面當 App 用？</summary>
+          <div class="acc-body"><p>Safari 開啟本頁 → 點底部「分享」→「加入主畫面」，沒網路也能離線開啟。</p></div>
+        </details>
+        <details class="acc">
+          <summary>超商（7-11、全家）與全聯怎麼刷？</summary>
+          <div class="acc-body"><p>只有 <b>7-11、全家綁「台新Pay」</b>有回饋（Pay著刷 3.8%、天天刷 3.3%），刷卡或 LINE Pay 皆 0 點。萊爾富、OK、全聯一律 0 點。</p></div>
+        </details>
+        <details class="acc">
+          <summary>為什麼麥當勞、八方雲集刷卡 0 點？</summary>
+          <div class="acc-body"><p>走「聯卡中心小額支付平台」的店家不回饋（內建 19,794 間門市自動提醒）。麥當勞改用<b>台新Pay（TWQR）切 Pay著刷</b>可拿 3.8%。</p></div>
+        </details>
+        <details class="acc">
+          <summary>LINE Pay 適用哪些方案？</summary>
+          <div class="acc-body"><p>僅適用 <b>Pay著刷（2.3%）、Chill刷（最高 10%）、假日刷（2%）</b>與 LINE GO；網購或餐廳綁 LINE Pay 只剩 0.3%。</p></div>
+        </details>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1146,6 +859,13 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     const a = Math.max(0, Math.floor(Number(amt) || 0));
     if (!a || !rate || rate <= 0) return 0;
     return Math.floor((a * permille(rate)) / 1000);
+  }
+
+  // 計算特定回饋率下至少要刷多少錢才拿得到 1 點（例如 3.8% 需 NT$27、3.3% 需 NT$31、0.3% 需 NT$334）
+  function minAmountForOnePoint(rate) {
+    const pm = permille(rate);
+    if (pm <= 0) return null;
+    return Math.ceil(1000 / pm);
   }
 
   function todayTaipei(now) {
@@ -1649,12 +1369,12 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       }
     }
 
-    // 4. Pay著刷（依綁定支付工具認列）
+    // 4. Pay著刷（依綁定支付工具認列；國內台新Pay/TWQR不適用海外商家）
     if (activePlan === 'pay') {
       const payAddedSince = reg.R.payAdded && reg.R.payAdded[pay];
       const payReady = !payAddedSince || ctx.date >= payAddedSince;
       if (payReady) {
-        if (pay === 'tspay' || pay === 'twqr') {
+        if ((pay === 'tspay' || pay === 'twqr') && !m.overseas) {
           candidates.push({
             rate: lv(RATES.payTaishin),
             sure: true,
@@ -1722,14 +1442,29 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     const lpBonus = couponBonusPoints(reg, m, item.pay, item.amt, ctx);
     const baseSurePts = points(item.amt, ev.sure.rate);
     const baseOptPts = points(item.amt, ev.opt.rate);
+    const amt = Math.max(0, Math.floor(Number(item.amt) || 0));
+    const totalPts = baseSurePts + lpBonus;
+
+    // 貼心邊界預警：小額捨去 0 點提醒、超商台新Pay單筆 3,000 上限提醒
+    let warning = null;
+    if (m.group === 'cvs' && item.pay === 'tspay' && amt > 3000) {
+      warning = '台新Pay 於便利商店單筆交易上限為 NT$3,000';
+    } else if (amt > 0 && totalPts === 0 && ev.sure.rate > 0) {
+      const minAmt = minAmountForOnePoint(ev.sure.rate);
+      if (minAmt) {
+        warning = `金額過低（${fmtRate(ev.sure.rate)} 需滿 NT$${minAmt} 才拿得到 1 點，小數點無條件捨去）`;
+      }
+    }
+
     return {
       merchant: m,
       ev,
       baseSurePts,
       lpBonus,
-      sure: baseSurePts + lpBonus,
+      sure: totalPts,
       opt: baseOptPts + lpBonus,
-      exactCashback: (Math.max(0, Number(item.amt) || 0) * ev.sure.rate) / 100,
+      exactCashback: (amt * ev.sure.rate) / 100,
+      warning,
     };
   }
 
@@ -2250,6 +1985,7 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     fmtRateNum,
     permille,
     points,
+    minAmountForOnePoint,
     todayTaipei,
     weekday,
     holidayInfo,
@@ -2284,19 +2020,17 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
 
 </script>
 <script>
-/* Richart 權益聰明切 Pro — 前端互動層（連接 js/engine.js 與 DOM / localStorage / PWA） */
+/* Richart 聰明切 v2.2.0 — 極簡化前端互動層（完整保留所有計算、免打字匯入、跨日歸檔與版本檢查功能） */
 (function () {
   'use strict';
+
+  const APP_VERSION = '2.2.0';
+  const STORAGE_KEY = 'richart-smart-pro-v1';
+  const DEFAULT_FAVS = ['7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越', '蝦皮', 'momo', 'Uber Eats'];
 
   const E = window.RichartEngine;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const STORAGE_KEY = 'richart-smart-pro-v1';
-  const DEFAULT_FAVS = [
-    '7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越',
-    '蝦皮', 'momo', 'Uber Eats', '高鐵', 'Netflix',
-  ];
 
   let REG = null;
   let NCCC = null;
@@ -2307,21 +2041,24 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
   let importBannerText = '';
   let pendingParsedTxs = [];
   let tesseractPromise = null;
+  let remoteNewVersion = null;
 
   const state = loadState();
 
   function defaultState() {
-    const today = E.todayTaipei();
+    const today = clampDate(E.todayTaipei());
     return {
       theme: 'auto',
-      date: clampDate(today),
+      date: today,
+      itemsDate: today,
       dateManual: false,
-      holidayOverride: null, // null = 自動依行政院日曆表
+      holidayOverride: null,
       currentPlan: 'pay',
       lv2: true,
       lpMonths: {},
       favs: [...DEFAULT_FAVS],
       custom: {},
+      history: [],
       example: true,
       items: [
         { id: 1, name: '全家', amt: 120, pay: 'tspay' },
@@ -2345,9 +2082,11 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       if (!raw) return def;
       const s = JSON.parse(raw);
       if (!s || typeof s !== 'object') return def;
+      const today = clampDate(E.todayTaipei());
       return {
         theme: ['light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'auto',
-        date: s.dateManual ? clampDate(s.date) : clampDate(E.todayTaipei()),
+        date: s.dateManual ? clampDate(s.date) : today,
+        itemsDate: /^\d{4}-\d{2}-\d{2}$/.test(s.itemsDate) ? s.itemsDate : (s.date || today),
         dateManual: !!s.dateManual,
         holidayOverride: typeof s.holidayOverride === 'boolean' ? s.holidayOverride : null,
         currentPlan: typeof s.currentPlan === 'string' ? s.currentPlan : 'pay',
@@ -2355,6 +2094,7 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
         lpMonths: s.lpMonths && typeof s.lpMonths === 'object' ? s.lpMonths : {},
         favs: Array.isArray(s.favs) ? s.favs : [...DEFAULT_FAVS],
         custom: s.custom && typeof s.custom === 'object' ? s.custom : {},
+        history: Array.isArray(s.history) ? s.history.slice(0, 7) : [],
         example: !!s.example,
         items: Array.isArray(s.items)
           ? s.items.map((it, idx) => ({
@@ -2381,16 +2121,16 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     const isDark = state.theme === 'dark' || (state.theme === 'auto' && prefersDark);
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
     $('themeBtn').textContent = isDark ? '☀️' : '🌙';
-    $('themeBtn').title = isDark ? '切換為淺色模式' : '切換為深色模式';
   }
 
-  function getCtx() {
-    const hInfo = E.holidayInfo(REG.cal, state.date);
-    const holiday = state.holidayOverride === null ? hInfo.holiday : state.holidayOverride;
-    const cInfo = E.couponOf(REG, state.date);
-    const ym = state.date.slice(0, 7);
+  function getCtx(overrideDate) {
+    const d = overrideDate || state.date;
+    const hInfo = E.holidayInfo(REG.cal, d);
+    const holiday = (!overrideDate && state.holidayOverride !== null) ? state.holidayOverride : hInfo.holiday;
+    const cInfo = E.couponOf(REG, d);
+    const ym = d.slice(0, 7);
     return {
-      date: state.date,
+      date: d,
       holiday,
       hInfo,
       lv2: state.lv2,
@@ -2401,6 +2141,17 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
 
   async function init() {
     applyTheme();
+    $('verBtn').textContent = `v${APP_VERSION}`;
+    $('aboutVer').textContent = `v${APP_VERSION}`;
+
+    // 若網址帶有強制更新後綴，順便清理網址列
+    if (location.search.includes('_upd=')) {
+      const p = new URLSearchParams(location.search);
+      p.delete('_upd');
+      const qs = p.toString();
+      try { history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash); } catch (e) {}
+    }
+
     const inline = window.__RICHART_INLINE_DATA__;
     try {
       let rulesJson, calJson;
@@ -2412,20 +2163,19 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
           fetch('data/rules.json', { cache: 'no-cache' }),
           fetch('data/holidays.json', { cache: 'no-cache' }),
         ]);
-        if (!rulesRes.ok || !calRes.ok) throw new Error('無法讀取規則檔');
+        if (!rulesRes.ok || !calRes.ok) throw new Error('無法讀取規則資料');
         [rulesJson, calJson] = await Promise.all([rulesRes.json(), calRes.json()]);
       }
       REG = E.createRegistry(rulesJson, calJson);
     } catch (err) {
       const box = $('loadError');
-      box.textContent = `規則資料載入失敗（${err.message}）。請透過網址（如 GitHub Pages）或使用單一離線檔 richart-mobile-standalone.html 開啟。`;
+      box.textContent = `載入失敗（${err.message}），請點右上角「設定 → 強制重抓最新版本」。`;
       box.hidden = false;
       return;
     }
 
-    // 處理更名品牌（例如可不可熟成紅茶 -> 可不可熟成茶行）
-    const renamed = REG.R.renamed || {};
-    for (const [oldN, newN] of Object.entries(renamed)) {
+    // 品牌更名自動遷移
+    for (const [oldN, newN] of Object.entries(REG.R.renamed || {})) {
       state.items.forEach(i => { if (i.name === oldN) i.name = newN; });
       state.favs = [...new Set(state.favs.map(n => (n === oldN ? newN : n)))];
       if (state.custom[oldN]) {
@@ -2437,8 +2187,7 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     $('rulesDate').textContent = REG.R.checked || '2026/12/24';
     catalogYear = state.date.startsWith('2027') ? '2027' : '2026';
 
-    // Populate selects
-    $('currentPlanSelect').innerHTML = REG.plans
+    $('inlineCurrentPlan').innerHTML = REG.plans
       .map(p => `<option value="${esc(p.id)}"${p.id === state.currentPlan ? ' selected' : ''}>${esc(p.name)}</option>`)
       .join('');
     $('newStoreCat').innerHTML = E.CATS
@@ -2450,7 +2199,7 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     consumeUrlImports();
     renderAll();
 
-    // 背景非同步載入 19,794 筆聯卡小額支付名單（或直接讀取內嵌離線資料）
+    // 背景載入聯卡小額名單
     if (inline && inline.nccc) {
       NCCC = E.prepareNccc(inline.nccc);
       renderPurchases();
@@ -2467,13 +2216,102 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
         .catch(() => {});
     }
 
-    // 註冊 Service Worker 支援離線使用
+    // 註冊 Service Worker 並背景靜默檢查是否有新版本
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      checkVersionSilent();
     }
   }
 
+  // ---- 版本檢查與強制清除快取更新 ----
+  async function checkVersionSilent() {
+    try {
+      const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const info = await res.json();
+      if (info && info.appVersion && info.appVersion !== APP_VERSION) {
+        remoteNewVersion = info.appVersion;
+        const btn = $('verBtn');
+        btn.textContent = `⬆ 更新 v${info.appVersion}`;
+        btn.classList.add('has-upd');
+      }
+    } catch (e) {}
+  }
+
+  async function forceUpdateApp() {
+    const btn = $('verBtn');
+    btn.textContent = '更新中…';
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {}
+    location.replace(`${location.pathname}?_upd=${Date.now()}${location.hash}`);
+  }
+
+  async function handleVersionClick() {
+    if (remoteNewVersion) {
+      await forceUpdateApp();
+      return;
+    }
+    const btn = $('verBtn');
+    btn.textContent = '檢查中…';
+    try {
+      const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error();
+      const info = await res.json();
+      if (info && info.appVersion && info.appVersion !== APP_VERSION) {
+        remoteNewVersion = info.appVersion;
+        if (confirm(`發現新版本 v${info.appVersion}（目前為 v${APP_VERSION}），是否立即更新？`)) {
+          await forceUpdateApp();
+          return;
+        }
+        btn.textContent = `⬆ 更新 v${info.appVersion}`;
+        btn.classList.add('has-upd');
+      } else {
+        btn.textContent = `✓ 最新 v${APP_VERSION}`;
+        setTimeout(() => { btn.textContent = `v${APP_VERSION}`; }, 2500);
+      }
+    } catch (e) {
+      btn.textContent = `離線 v${APP_VERSION}`;
+      setTimeout(() => { btn.textContent = `v${APP_VERSION}`; }, 2500);
+    }
+  }
+
+  // ---- 跨日自動歸檔 ----
+  function archivePreviousDay() {
+    if (!state.items.length) return;
+    const prevDate = state.itemsDate || state.date;
+    const prevCalc = E.calcDay(REG, state.items, getCtx(prevDate), state.custom);
+    const bestPlan = prevCalc.best ? prevCalc.best.plan : REG.planById[state.currentPlan];
+    const entry = {
+      date: prevDate,
+      planId: bestPlan.id,
+      planName: bestPlan.name,
+      pts: prevCalc.best ? prevCalc.best.sure : 0,
+      totalAmt: state.items.reduce((s, i) => s + (i.amt || 0), 0),
+      items: state.items.map(i => ({ name: i.name, amt: i.amt, pay: i.pay })),
+    };
+    state.history = [entry, ...state.history.filter(h => h.date !== prevDate)].slice(0, 7);
+    if (prevCalc.best && prevCalc.best.sure > 0 && E.planOpen(REG, bestPlan.id, state.date)) {
+      state.currentPlan = bestPlan.id;
+    }
+    state.items = [];
+    state.itemsDate = state.date;
+    state.example = false;
+    openItemIds.clear();
+    renderAll();
+  }
+
   function bindEvents() {
+    $('verBtn').addEventListener('click', handleVersionClick);
+    $('forceRefreshBtn').addEventListener('click', forceUpdateApp);
+
     $('themeBtn').addEventListener('click', () => {
       const curDark = document.documentElement.dataset.theme === 'dark';
       state.theme = curDark ? 'light' : 'dark';
@@ -2481,29 +2319,27 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       saveState();
     });
 
-    const toggleSettings = force => {
-      const drawer = $('settingsDrawer');
-      const next = typeof force === 'boolean' ? force : drawer.hidden;
-      drawer.hidden = !next;
-      $('settingsBtn').setAttribute('aria-expanded', String(next));
-    };
-    $('settingsBtn').addEventListener('click', () => toggleSettings());
-    $('closeSettingsBtn').addEventListener('click', () => toggleSettings(false));
-    $('quickPlanBtn').addEventListener('click', () => {
-      toggleSettings(true);
-      $('settingsDrawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('settingsBtn').addEventListener('click', () => {
+      const p = $('settingsPanel');
+      p.hidden = !p.hidden;
+      $('settingsBtn').setAttribute('aria-expanded', String(!p.hidden));
+    });
+    $('closeSettingsBtn').addEventListener('click', () => {
+      $('settingsPanel').hidden = true;
+      $('settingsBtn').setAttribute('aria-expanded', 'false');
     });
 
-    $('quickTodayBtn').addEventListener('click', () => {
-      state.date = clampDate(E.todayTaipei());
-      state.dateManual = false;
-      state.holidayOverride = null;
-      renderAll();
-    });
-
-    $('currentPlanSelect').addEventListener('change', e => {
+    $('inlineCurrentPlan').addEventListener('change', e => {
       state.currentPlan = e.target.value;
       renderAll();
+    });
+
+    $('markSwitchedBtn').addEventListener('click', () => {
+      const dayCalc = E.calcDay(REG, state.items, getCtx(), state.custom);
+      if (dayCalc.best && dayCalc.best.open) {
+        state.currentPlan = dayCalc.best.plan.id;
+        renderAll();
+      }
     });
 
     $('dateInput').addEventListener('change', e => {
@@ -2512,6 +2348,13 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       state.dateManual = state.date !== clampDate(E.todayTaipei());
       state.holidayOverride = null;
       catalogYear = state.date.startsWith('2027') ? '2027' : '2026';
+      renderAll();
+    });
+
+    $('todayBtn').addEventListener('click', () => {
+      state.date = clampDate(E.todayTaipei());
+      state.dateManual = false;
+      state.holidayOverride = null;
       renderAll();
     });
 
@@ -2527,41 +2370,60 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     });
 
     $('lpCouponCheck').addEventListener('change', e => {
-      const ym = state.date.slice(0, 7);
-      state.lpMonths[ym] = e.target.checked;
+      state.lpMonths[state.date.slice(0, 7)] = e.target.checked;
       renderAll();
     });
 
-    // 自訂店家新增／修改／刪除
+    // 歷史紀錄還原／刪除
+    $('historyBox').addEventListener('click', e => {
+      const restoreBtn = e.target.closest('button[data-hrestore]');
+      if (restoreBtn) {
+        const d = restoreBtn.dataset.hrestore;
+        const found = state.history.find(h => h.date === d);
+        if (!found) return;
+        state.date = clampDate(found.date);
+        state.dateManual = state.date !== clampDate(E.todayTaipei());
+        state.itemsDate = state.date;
+        state.example = false;
+        state.items = found.items.map((it, idx) => ({ id: Date.now() + idx, name: it.name, amt: it.amt, pay: it.pay }));
+        $('settingsPanel').hidden = true;
+        renderAll();
+        return;
+      }
+      const delBtn = e.target.closest('button[data-hdel]');
+      if (delBtn) {
+        state.history = state.history.filter(h => h.date !== delBtn.dataset.hdel);
+        renderAll();
+      }
+    });
+
+    // 自訂店家
     $('addCustomStoreBtn').addEventListener('click', () => {
       const name = $('newStoreName').value.trim();
       const msg = $('customStoreMsg');
       if (!name) return;
       const ex = REG.byName.get(name);
       if (ex && !ex.guess) {
-        msg.textContent = `「${name}」已是官網正式通路，無需自訂覆寫。`;
+        msg.textContent = `「${name}」已是官網正式通路。`;
         msg.hidden = false;
         return;
       }
       state.custom[name] = { cat: $('newStoreCat').value };
       $('newStoreName').value = '';
-      msg.textContent = `已儲存自訂店家「${name}」！`;
+      msg.textContent = `已儲存「${name}」`;
       msg.hidden = false;
       renderAll();
     });
-
     $('customStoreList').addEventListener('change', e => {
       const sel = e.target.closest('select[data-cname]');
       if (!sel) return;
       state.custom[sel.dataset.cname] = { cat: sel.value };
       renderAll();
     });
-
     $('customStoreList').addEventListener('click', e => {
       const btn = e.target.closest('button[data-cdel]');
       if (!btn) return;
-      const name = btn.dataset.cdel;
-      delete state.custom[name];
+      delete state.custom[btn.dataset.cdel];
       renderAll();
     });
 
@@ -2571,11 +2433,10 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `richart-smart-backup-${state.date}.json`;
+      a.download = `richart-backup-${state.date}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
-
     $('importInput').addEventListener('change', e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2588,31 +2449,28 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
             location.reload();
           }
         } catch (err) {
-          alert('JSON 格式不正確，無法匯入。');
+          alert('備份檔案格式不正確');
         }
       };
       reader.readAsText(file);
     });
 
-    // 分頁切換
+    // 主分頁切換
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.id));
     });
 
-    // 搜尋自動完成綁定：今日試算 & 查店家
+    // 店家搜尋自動完成
     setupAutocomplete($('calcSearchInput'), $('calcSuggBox'), {
       allowCreate: true,
-      onPick(merchantName) {
-        addPurchaseByName(merchantName);
+      onPick(name) {
+        addPurchaseByName(name);
         $('calcSearchInput').value = '';
       },
     });
     $('calcAddBtn').addEventListener('click', () => {
       const q = $('calcSearchInput').value.trim();
-      if (!q) {
-        $('calcSearchInput').focus();
-        return;
-      }
+      if (!q) { $('calcSearchInput').focus(); return; }
       addPurchaseByName(q);
       $('calcSearchInput').value = '';
       $('calcSuggBox').hidden = true;
@@ -2620,9 +2478,9 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
 
     setupAutocomplete($('lookupSearchInput'), $('lookupSuggBox'), {
       allowCreate: false,
-      onPick(merchantName) {
-        lookupTargetName = merchantName;
-        $('lookupSearchInput').value = merchantName;
+      onPick(name) {
+        lookupTargetName = name;
+        $('lookupSearchInput').value = name;
         document.querySelectorAll('#genericLookupChips .chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
         renderLookupResult();
       },
@@ -2633,19 +2491,14 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
         renderLookupResult();
       }
     });
-
     $('genericLookupChips').addEventListener('click', e => {
       const btn = e.target.closest('button[data-generic]');
       if (!btn) return;
-      const gName = btn.dataset.generic;
-      lookupTargetName = gName;
-      $('lookupSearchInput').value = gName;
-      document.querySelectorAll('#genericLookupChips .chip').forEach(c =>
-        c.setAttribute('aria-pressed', String(c === btn))
-      );
+      lookupTargetName = btn.dataset.generic;
+      $('lookupSearchInput').value = lookupTargetName;
+      document.querySelectorAll('#genericLookupChips .chip').forEach(c => c.setAttribute('aria-pressed', String(c === btn)));
       renderLookupResult();
     });
-
     $('lookupResultBox').addEventListener('click', e => {
       const favBtn = e.target.closest('button[data-lookup-fav]');
       if (favBtn) {
@@ -2656,14 +2509,12 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       }
       const addBtn = e.target.closest('button[data-lookup-add]');
       if (addBtn) {
-        const name = addBtn.dataset.lookupAdd;
-        const pay = addBtn.dataset.pay || 'card';
-        addPurchaseByName(name, pay);
+        addPurchaseByName(addBtn.dataset.lookupAdd, addBtn.dataset.pay || 'card');
         switchTab('tab-calc');
       }
     });
 
-    // 常用店家互動
+    // 常用店家
     $('editFavBtn').addEventListener('click', () => {
       editingFavs = !editingFavs;
       renderFavs();
@@ -2676,19 +2527,120 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     $('favChips').addEventListener('click', e => {
       const btn = e.target.closest('button[data-fav]');
       if (!btn) return;
-      const name = btn.dataset.fav;
       if (editingFavs) {
-        toggleFav(name);
+        toggleFav(btn.dataset.fav);
         renderAll();
       } else {
-        addPurchaseByName(name);
+        addPurchaseByName(btn.dataset.fav);
       }
     });
 
-    // 消費明細清單互動
+    // 免打字匯入抽屜
+    $('toggleImportBtn').addEventListener('click', () => {
+      const d = $('importDrawer');
+      d.hidden = !d.hidden;
+      if (!d.hidden && !$('importPasteView').hidden) $('importTextarea').focus();
+    });
+    $('closeImportBtn').addEventListener('click', () => {
+      $('importDrawer').hidden = true;
+    });
+    $('importDrawer').addEventListener('click', async e => {
+      const modeBtn = e.target.closest('button[data-imode]');
+      if (modeBtn) {
+        const m = modeBtn.dataset.imode;
+        document.querySelectorAll('#importDrawer button[data-imode]').forEach(b => b.setAttribute('aria-pressed', String(b === modeBtn)));
+        $('importPasteView').hidden = m !== 'paste';
+        $('importShortcutView').hidden = m !== 'shortcut';
+        return;
+      }
+      const copyBtn = e.target.closest('button[data-copy-url]');
+      if (copyBtn) {
+        const base = getBaseAppUrl();
+        const url = copyBtn.dataset.copyUrl === 'applepay'
+          ? `${base}?shop=商家&amt=金額&pay=card`
+          : `${base}?text=`;
+        try {
+          await navigator.clipboard.writeText(url);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ 已複製';
+          setTimeout(() => { copyBtn.textContent = orig; }, 2000);
+        } catch (err) {
+          prompt('請長按複製網址：', url);
+        }
+      }
+    });
+
+    $('readClipboardBtn').addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          $('importTextarea').value = clip;
+          renderImportPreview();
+        } else {
+          alert('剪貼簿目前沒有文字');
+        }
+      } catch (err) {
+        $('importTextarea').focus();
+        alert('請長按下方文字框點「貼上」');
+      }
+    });
+    $('importTextarea').addEventListener('input', renderImportPreview);
+    $('clearImportTextBtn').addEventListener('click', () => {
+      $('importTextarea').value = '';
+      $('ocrStatusMsg').hidden = true;
+      renderImportPreview();
+    });
+    $('confirmImportBtn').addEventListener('click', () => {
+      if (!pendingParsedTxs.length) return;
+      commitImportedTxs(pendingParsedTxs, '智慧匯入');
+      $('importTextarea').value = '';
+      $('ocrStatusMsg').hidden = true;
+      $('importDrawer').hidden = true;
+      renderImportPreview();
+    });
+
+    $('ocrImageInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      $('importDrawer').hidden = false;
+      $('importPasteView').hidden = false;
+      $('importShortcutView').hidden = true;
+      document.querySelectorAll('#importDrawer button[data-imode]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.imode === 'paste'))
+      );
+      const msgBox = $('ocrStatusMsg');
+      msgBox.hidden = false;
+      msgBox.textContent = '正在辨識截圖文字…';
+      try {
+        const T = await loadTesseract();
+        const res = await T.recognize(file, 'chi_tra+eng', {
+          logger: m => {
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              msgBox.textContent = `正在辨識截圖… ${Math.round(m.progress * 100)}%`;
+            }
+          },
+        });
+        const text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        if (!text) {
+          msgBox.textContent = '未辨識出文字，建議用 iPhone 相簿長按拷貝原況文字貼上。';
+          return;
+        }
+        $('importTextarea').value = text;
+        renderImportPreview();
+        msgBox.textContent = pendingParsedTxs.length
+          ? `✓ 抓出 ${pendingParsedTxs.length} 筆消費，請點右下角「匯入」`
+          : '已讀出文字，請在下方微調為「店名 金額」格式';
+      } catch (err) {
+        msgBox.textContent = 'OCR 引擎載入失敗，請改用貼上文字或 iPhone 捷徑。';
+      }
+    });
+
+    // 清單通知列與明細操作
     $('clearItemsBtn').addEventListener('click', () => {
       state.items = [];
       state.example = false;
+      state.itemsDate = state.date;
       openItemIds.clear();
       renderAll();
     });
@@ -2696,10 +2648,12 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       if (e.target.closest('[data-clear-example]')) {
         state.items = [];
         state.example = false;
+        state.itemsDate = state.date;
         openItemIds.clear();
         renderAll();
-      }
-      if (e.target.closest('[data-dismiss-import]')) {
+      } else if (e.target.closest('[data-archive-prev]')) {
+        archivePreviousDay();
+      } else if (e.target.closest('[data-dismiss-import]')) {
         importBannerText = '';
         renderPurchases();
       }
@@ -2707,20 +2661,18 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
 
     $('purchaseList').addEventListener('input', e => {
       if (e.target.dataset.role !== 'amt') return;
-      const id = Number(e.target.closest('.purchase-item').dataset.id);
+      const id = Number(e.target.closest('.item-row').dataset.id);
       const item = state.items.find(x => x.id === id);
       if (!item) return;
       const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
       if (digits !== e.target.value) e.target.value = digits;
       item.amt = Number(digits) || 0;
       state.example = false;
-      softRefreshVerdictAndRow(id);
+      state.itemsDate = state.date;
+      softRefreshRow(id);
     });
-
     $('purchaseList').addEventListener('focusin', e => {
-      if (e.target.dataset.role === 'amt') {
-        e.target.value = e.target.value.replace(/\D/g, '');
-      }
+      if (e.target.dataset.role === 'amt') e.target.value = e.target.value.replace(/\D/g, '');
     });
     $('purchaseList').addEventListener('focusout', e => {
       if (e.target.dataset.role === 'amt' && e.target.value) {
@@ -2728,40 +2680,38 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
         e.target.value = n ? n.toLocaleString('en-US') : '';
       }
     });
-
     $('purchaseList').addEventListener('change', e => {
       if (e.target.dataset.role !== 'pay') return;
-      const id = Number(e.target.closest('.purchase-item').dataset.id);
+      const id = Number(e.target.closest('.item-row').dataset.id);
       const item = state.items.find(x => x.id === id);
       if (!item) return;
       item.pay = e.target.value;
       state.example = false;
+      state.itemsDate = state.date;
       renderAll();
     });
 
     $('purchaseList').addEventListener('click', e => {
-      const rowEl = e.target.closest('.purchase-item');
-      if (!rowEl) return;
-      const id = Number(rowEl.dataset.id);
+      const row = e.target.closest('.item-row');
+      if (!row) return;
+      const id = Number(row.dataset.id);
       const item = state.items.find(x => x.id === id);
       if (!item) return;
 
-      const switchPayBtn = e.target.closest('button[data-switch-pay]');
-      if (switchPayBtn) {
-        item.pay = switchPayBtn.dataset.switchPay;
+      const swBtn = e.target.closest('button[data-switch-pay]');
+      if (swBtn) {
+        item.pay = swBtn.dataset.switchPay;
         state.example = false;
         renderAll();
         return;
       }
-      const toggleBtn = e.target.closest('button[data-toggle-detail]');
-      if (toggleBtn) {
+      if (e.target.closest('button[data-more]')) {
         if (openItemIds.has(id)) openItemIds.delete(id);
         else openItemIds.add(id);
         renderPurchases();
         return;
       }
-      const delBtn = e.target.closest('button[data-remove-item]');
-      if (delBtn) {
+      if (e.target.closest('button[data-remove]')) {
         state.items = state.items.filter(x => x.id !== id);
         openItemIds.delete(id);
         state.example = false;
@@ -2774,14 +2724,12 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
         renderAll();
         return;
       }
-      const favBtn = e.target.closest('button[data-item-fav]');
-      if (favBtn) {
+      if (e.target.closest('button[data-item-fav]')) {
         toggleFav(item.name);
         renderAll();
       }
     });
 
-    // 方案總覽年份切換
     $('catalogSeasonSwitch').addEventListener('click', e => {
       const btn = e.target.closest('button[data-cseason]');
       if (!btn) return;
@@ -2789,125 +2737,123 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       renderPlanCatalog();
     });
 
-    // 手機底部懸浮建議列捲動至看板
-    $('mobileBarScrollBtn').addEventListener('click', () => {
-      $('verdictSidebar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // ---- 智慧匯入（貼上文字／剪貼簿／截圖 OCR／iPhone 捷徑教學）----
-    $('openPasteModalBtn').addEventListener('click', () => {
-      const p = $('smartImportPanel');
-      p.hidden = !p.hidden;
-      if (!p.hidden) {
-        $('shortcutGuidePanel').hidden = true;
-        $('importTextarea').focus();
-        renderImportPreview();
-      }
-    });
-    $('closeImportPanelBtn').addEventListener('click', () => {
-      $('smartImportPanel').hidden = true;
-    });
-    $('openShortcutGuideBtn').addEventListener('click', () => {
-      const g = $('shortcutGuidePanel');
-      g.hidden = !g.hidden;
-      if (!g.hidden) $('smartImportPanel').hidden = true;
-    });
-    $('closeShortcutGuideBtn').addEventListener('click', () => {
-      $('shortcutGuidePanel').hidden = true;
-    });
-
-    $('shortcutGuidePanel').addEventListener('click', async e => {
-      const btn = e.target.closest('button[data-copy-url]');
-      if (!btn) return;
-      const base = getBaseAppUrl();
-      const url = btn.dataset.copyUrl === 'applepay'
-        ? `${base}?shop=商家名稱&amt=金額數字&pay=card`
-        : `${base}?text=`;
-      try {
-        await navigator.clipboard.writeText(url);
-        const orig = btn.textContent;
-        btn.textContent = '✓ 已複製！';
-        setTimeout(() => { btn.textContent = orig; }, 2200);
-      } catch (err) {
-        prompt('請長按複製以下網址範本：', url);
-      }
-    });
-
-    $('readClipboardBtn').addEventListener('click', async () => {
-      try {
-        const clip = await navigator.clipboard.readText();
-        if (clip && clip.trim()) {
-          $('importTextarea').value = clip;
-          renderImportPreview();
-        } else {
-          alert('剪貼簿目前沒有文字內容，請先複製刷卡通知或明細文字。');
-        }
-      } catch (err) {
-        $('importTextarea').focus();
-        alert('iOS 瀏覽器需要您點一下下方輸入框並按「貼上」。');
-      }
-    });
-
-    $('importTextarea').addEventListener('input', renderImportPreview);
-    $('clearImportTextBtn').addEventListener('click', () => {
-      $('importTextarea').value = '';
-      $('ocrStatusMsg').hidden = true;
-      renderImportPreview();
-    });
-
-    $('confirmImportBtn').addEventListener('click', () => {
-      if (!pendingParsedTxs.length) return;
-      commitImportedTxs(pendingParsedTxs, '智慧匯入');
-      $('importTextarea').value = '';
-      $('ocrStatusMsg').hidden = true;
-      $('smartImportPanel').hidden = true;
-      renderImportPreview();
-    });
-
-    $('ocrImageInput').addEventListener('change', async e => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      $('smartImportPanel').hidden = false;
-      $('shortcutGuidePanel').hidden = true;
-      const msgBox = $('ocrStatusMsg');
-      msgBox.hidden = false;
-      msgBox.textContent = '🔍 正在載入繁體中文 OCR 引擎並辨識截圖（首次約需數秒，若設定 iPhone 捷徑可用原生原況文字 0.2 秒完成）…';
-      try {
-        const T = await loadTesseract();
-        const res = await T.recognize(file, 'chi_tra+eng', {
-          logger: m => {
-            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-              msgBox.textContent = `🔍 正在辨識截圖文字… ${Math.round(m.progress * 100)}%`;
-            }
-          },
-        });
-        const text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
-        if (!text) {
-          msgBox.textContent = '⚠ 未能從圖片辨識出文字，建議改用 iPhone 照片長按「原況文字」複製貼上，或使用「iPhone 捷徑教學」做法 B。';
-          return;
-        }
-        $('importTextarea').value = text;
-        renderImportPreview();
-        msgBox.textContent = pendingParsedTxs.length
-          ? `✓ 截圖辨識完成！共抓出 ${pendingParsedTxs.length} 筆消費，確認無誤請點下方「＋ 匯入消費」（亦可直接微調下方文字）。`
-          : '已辨識出圖片文字，但未偵測到明確的「店名＋金額」格式，您可以在下方文字框微調修正。';
-      } catch (err) {
-        msgBox.textContent = `⚠ 網頁版 OCR 載入失敗（${err.message}）。推薦使用 iPhone 照片直接圈選原況文字複製貼上，或設定 iPhone 捷徑！`;
+    // 午夜過後回到畫面時自動推進今天日期
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || state.dateManual) return;
+      const nowToday = clampDate(E.todayTaipei());
+      if (nowToday !== state.date) {
+        state.date = nowToday;
+        renderAll();
       }
     });
   }
 
-  function getBaseAppUrl() {
-    if (location.protocol.startsWith('http')) {
-      return `${location.origin}${location.pathname}`;
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const on = btn.id === tabId;
+      btn.setAttribute('aria-selected', String(on));
+      $(btn.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+
+  function setupAutocomplete(input, box, { allowCreate, onPick }) {
+    const close = () => { box.hidden = true; box.innerHTML = ''; };
+    const update = () => {
+      const q = input.value.trim();
+      if (!q) return close();
+      const hits = E.searchMerchants(REG, q, { dateStr: state.date, customMap: state.custom, limit: 7 });
+      let html = hits.map(h => {
+        const m = h.merchant;
+        const via = h.via && h.via !== m.name ? ` <span class="small">(${esc(h.via)})</span>` : '';
+        return `<button type="button" class="sugg-item" data-pick="${esc(m.name)}">
+          <span><b>${esc(m.name)}</b>${via}</span>
+          <span class="small">${esc(E.kindLabel(m))}</span>
+        </button>`;
+      }).join('');
+
+      if (allowCreate && !E.findMerchantExact(REG, q, state.date, state.custom)) {
+        html += `<button type="button" class="sugg-item" data-create="${esc(q)}">
+          <span>＋ 新增「<b>${esc(q)}</b>」</span>
+          <span class="small">自訂</span>
+        </button>`;
+      }
+
+      if (NCCC && !hits.some(h => h.merchant.nccc || h.merchant.excluded)) {
+        const nIdx = E.ncccHits(NCCC, q);
+        if (nIdx.length) {
+          html += `<div class="sugg-note">聯卡小額名單有 ${E.ncccBranchCount(NCCC, nIdx)} 間「${esc(q)}」相關門市不回饋</div>`;
+        }
+      }
+      if (!html) return close();
+      box.innerHTML = html;
+      box.hidden = false;
+    };
+
+    input.addEventListener('input', update);
+    input.addEventListener('focus', update);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter') {
+        const first = box.querySelector('button.sugg-item');
+        if (first && !box.hidden) { e.preventDefault(); first.click(); }
+      }
+    });
+    box.addEventListener('click', e => {
+      const p = e.target.closest('button[data-pick]');
+      if (p) { close(); onPick(p.dataset.pick); return; }
+      const c = e.target.closest('button[data-create]');
+      if (c) {
+        const n = c.dataset.create;
+        state.custom[n] = { cat: 'general', needsCat: true };
+        close();
+        onPick(n);
+      }
+    });
+    document.addEventListener('click', e => {
+      if (!box.contains(e.target) && e.target !== input) close();
+    });
+  }
+
+  function addPurchaseByName(rawName, forcedPay) {
+    if (state.example) {
+      state.items = [];
+      state.example = false;
+      openItemIds.clear();
     }
-    return 'https://steve850520.github.io/richart-smart-switcher/';
+    state.itemsDate = state.date;
+    let m = E.findMerchantExact(REG, rawName, state.date, state.custom);
+    if (!m) {
+      const top = E.searchMerchants(REG, rawName, { dateStr: state.date, customMap: state.custom, limit: 1 })[0];
+      if (top && top.score >= 295) {
+        m = top.merchant;
+      } else {
+        state.custom[rawName] = state.custom[rawName] || { cat: 'general', needsCat: true };
+        m = E.getMerchant(REG, rawName, state.date, state.custom);
+      }
+    }
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    state.items.push({ id, name: m.name, amt: 0, pay: forcedPay || m.defaultPay || 'card' });
+    if (m.needsCat) openItemIds.add(id);
+    renderAll();
+    const amtEl = document.getElementById(`amt-${id}`);
+    if (amtEl) amtEl.focus();
+  }
+
+  function toggleFav(name) {
+    state.favs = state.favs.includes(name)
+      ? state.favs.filter(n => n !== name)
+      : [...state.favs, name];
+  }
+
+  function getBaseAppUrl() {
+    return location.protocol.startsWith('http')
+      ? `${location.origin}${location.pathname}`
+      : 'https://steve850520.github.io/richart-smart-switcher/';
   }
 
   function initShortcutGuideUrls() {
     const base = getBaseAppUrl();
-    $('applePayUrlSample').textContent = `${base}?shop=商家名稱&amt=金額數字&pay=card`;
+    $('applePayUrlSample').textContent = `${base}?shop=商家&amt=金額&pay=card`;
     $('ocrUrlSample').textContent = `${base}?text=`;
   }
 
@@ -2917,11 +2863,8 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     tesseractPromise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-      s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract 未就緒')));
-      s.onerror = () => {
-        tesseractPromise = null;
-        reject(new Error('無法連線至套件伺服器'));
-      };
+      s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR 載入異常')));
+      s.onerror = () => { tesseractPromise = null; reject(new Error('網路連線失敗')); };
       document.head.appendChild(s);
     });
     return tesseractPromise;
@@ -2935,27 +2878,24 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     if (!raw.trim()) {
       box.innerHTML = '';
       btn.disabled = true;
-      btn.textContent = '＋ 匯入消費';
+      btn.textContent = '匯入';
       return;
     }
     if (!pendingParsedTxs.length) {
-      box.innerHTML = '<p class="small" style="color:var(--warn)">尚未偵測到有效的「店家＋金額」，請確認每筆包含店名與數字金額（例如：<code>全家 NT$120</code>）。</p>';
+      box.innerHTML = '<p class="small" style="color:var(--warn)">未偵測到「店名＋金額」，例：<code>全家 120</code></p>';
       btn.disabled = true;
-      btn.textContent = '＋ 匯入消費';
+      btn.textContent = '匯入';
       return;
     }
     btn.disabled = false;
-    btn.textContent = `＋ 匯入 ${pendingParsedTxs.length} 筆消費`;
-    const itemsHtml = pendingParsedTxs.map(tx => {
+    btn.textContent = `匯入 ${pendingParsedTxs.length} 筆`;
+    box.innerHTML = `<ul class="preview-list">${pendingParsedTxs.map(tx => {
       const payLabel = E.PAY_MAP[tx.pay] ? E.PAY_MAP[tx.pay].short : '信用卡';
-      const badge = tx.isKnown ? '✓ 已對上通路' : '自訂店家（匯入後可選分類）';
-      const rawHint = tx.rawShop && tx.rawShop !== tx.name ? `<span class="small">（原字：${esc(tx.rawShop)}）</span>` : '';
       return `<li class="preview-row">
-        <span><b>${esc(tx.name)}</b> ${rawHint} <span class="pill">${esc(payLabel)}</span> <span class="small">${esc(badge)}</span></span>
-        <span class="num" style="color:var(--red-tx)">NT$${tx.amt.toLocaleString('en-US')}</span>
+        <span><b>${esc(tx.name)}</b> <span class="small">・${esc(payLabel)}</span></span>
+        <span class="num" style="color:var(--red-tx)">$${tx.amt.toLocaleString('en-US')}</span>
       </li>`;
-    }).join('');
-    box.innerHTML = `<div class="small" style="margin-bottom:4px">預覽解析結果（共 ${pendingParsedTxs.length} 筆）：</div><ul class="preview-list">${itemsHtml}</ul>`;
+    }).join('')}</ul>`;
   }
 
   function commitImportedTxs(txList, sourceName) {
@@ -2965,24 +2905,18 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       state.example = false;
       openItemIds.clear();
     }
-    let baseId = Date.now();
+    state.itemsDate = state.date;
+    const baseId = Date.now();
     txList.forEach((tx, idx) => {
       if (!tx.isKnown && !REG.byName.has(tx.name) && !state.custom[tx.name]) {
         state.custom[tx.name] = { cat: 'general', needsCat: true };
       }
       const id = baseId + idx;
-      state.items.push({
-        id,
-        name: tx.name,
-        amt: tx.amt,
-        pay: E.PAY_MAP[tx.pay] ? tx.pay : 'card',
-      });
+      state.items.push({ id, name: tx.name, amt: tx.amt, pay: E.PAY_MAP[tx.pay] ? tx.pay : 'card' });
       const m = E.getMerchant(REG, tx.name, state.date, state.custom);
       if (m.needsCat) openItemIds.add(id);
     });
-    const summary = txList.slice(0, 3).map(t => `${t.name} NT$${t.amt.toLocaleString('en-US')}`).join('、')
-      + (txList.length > 3 ? ` 等 ${txList.length} 筆` : '');
-    importBannerText = `✅ 已透過${sourceName}自動帶入 ${txList.length} 筆消費（${summary}）！`;
+    importBannerText = `✓ 已從${sourceName}加入 ${txList.length} 筆消費`;
     renderAll();
   }
 
@@ -2999,147 +2933,21 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       const amount = E.parseAmountString(amtParam);
       const resolved = E.resolveImportedMerchant(REG, shopParam, payParam, { dateStr: state.date, customMap: state.custom });
       if (resolved && amount > 0) {
-        imported.push({
-          rawShop: resolved.rawShop,
-          name: resolved.matchedName,
-          isKnown: resolved.isKnown,
-          amt: amount,
-          pay: resolved.pay,
-        });
+        imported.push({ rawShop: resolved.rawShop, name: resolved.matchedName, isKnown: resolved.isKnown, amt: amount, pay: resolved.pay });
       }
     }
     if (textParam) {
-      const batch = E.parseTransactionsText(REG, textParam, { dateStr: state.date, customMap: state.custom });
-      imported.push(...batch);
+      imported.push(...E.parseTransactionsText(REG, textParam, { dateStr: state.date, customMap: state.custom }));
     }
-
     if (shopParam || amtParam || textParam) {
-      try {
-        history.replaceState(null, '', location.pathname + location.hash);
-      } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     }
-
-    if (imported.length) {
-      commitImportedTxs(imported, 'iPhone 捷徑');
-    }
+    if (imported.length) commitImportedTxs(imported, 'iPhone 捷徑');
   }
 
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      const on = btn.id === tabId;
-      btn.setAttribute('aria-selected', String(on));
-      $(btn.getAttribute('aria-controls')).hidden = !on;
-    });
-    const showSidebar = tabId === 'tab-calc';
-    $('verdictSidebar').hidden = !showSidebar;
-    $('mobileFloatBar').hidden = !showSidebar;
-    $('workspace').classList.toggle('has-sidebar', showSidebar);
-  }
-
-  function setupAutocomplete(input, box, { allowCreate, onPick }) {
-    const close = () => { box.hidden = true; box.innerHTML = ''; };
-    const update = () => {
-      const q = input.value.trim();
-      if (!q) return close();
-      const hits = E.searchMerchants(REG, q, { dateStr: state.date, customMap: state.custom, limit: 8 });
-      let html = hits.map(h => {
-        const m = h.merchant;
-        const viaHtml = h.via && h.via !== m.name ? ` <span class="small">（別名：${esc(h.via)}）</span>` : '';
-        return `<button type="button" class="sugg-item" data-pick="${esc(m.name)}">
-          <span><b>${esc(m.name)}</b>${viaHtml}</span>
-          <span class="sugg-meta">${esc(E.tagLabel(m))}</span>
-        </button>`;
-      }).join('');
-
-      if (allowCreate && !E.findMerchantExact(REG, q, state.date, state.custom)) {
-        html += `<button type="button" class="sugg-item" data-create="${esc(q)}">
-          <span>＋ 新增清單外店家「<b>${esc(q)}</b>」</span>
-          <span class="sugg-meta">自訂分類</span>
-        </button>`;
-      } else if (!hits.length) {
-        html += `<div class="sugg-note">找不到「${esc(q)}」，可點下方通用類型（餐飲／海外／一般店家）判斷。</div>`;
-      }
-
-      if (NCCC && !hits.some(h => h.merchant.nccc || h.merchant.excluded)) {
-        const nIdx = E.ncccHits(NCCC, q);
-        if (nIdx.length) {
-          const cnt = E.ncccBranchCount(NCCC, nIdx);
-          const examples = nIdx.slice(0, 3).map(i => NCCC.names[i]).join('、');
-          html += `<div class="sugg-note">⚠ 聯卡小額名單（${esc(NCCC.asOf)}）有 ${cnt} 間以「${esc(q)}」開頭的分店不回饋（例：${esc(examples)}）。</div>`;
-        }
-      }
-      box.innerHTML = html;
-      box.hidden = false;
-    };
-
-    input.addEventListener('input', update);
-    input.addEventListener('focus', update);
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'Enter') {
-        const firstBtn = box.querySelector('button.sugg-item');
-        if (firstBtn && !box.hidden) {
-          e.preventDefault();
-          firstBtn.click();
-        }
-      }
-    });
-    box.addEventListener('click', e => {
-      const pickBtn = e.target.closest('button[data-pick]');
-      if (pickBtn) {
-        close();
-        onPick(pickBtn.dataset.pick);
-        return;
-      }
-      const createBtn = e.target.closest('button[data-create]');
-      if (createBtn) {
-        const newName = createBtn.dataset.create;
-        state.custom[newName] = { cat: 'general', needsCat: true };
-        close();
-        onPick(newName);
-      }
-    });
-    document.addEventListener('click', e => {
-      if (!box.contains(e.target) && e.target !== input) close();
-    });
-  }
-
-  function addPurchaseByName(rawName, forcedPay) {
-    if (state.example) {
-      state.items = [];
-      state.example = false;
-      openItemIds.clear();
-    }
-    let m = E.findMerchantExact(REG, rawName, state.date, state.custom);
-    if (!m) {
-      const top = E.searchMerchants(REG, rawName, { dateStr: state.date, customMap: state.custom, limit: 1 })[0];
-      if (top && top.score >= 295) {
-        m = top.merchant;
-      } else {
-        state.custom[rawName] = state.custom[rawName] || { cat: 'general', needsCat: true };
-        m = E.getMerchant(REG, rawName, state.date, state.custom);
-      }
-    }
-    const id = Date.now() + Math.floor(Math.random() * 1000);
-    const pay = forcedPay || m.defaultPay || 'card';
-    state.items.push({ id, name: m.name, amt: 0, pay });
-    if (m.guess || m.custom) openItemIds.add(id);
-    renderAll();
-    const amtInput = document.getElementById(`amt-${id}`);
-    if (amtInput) amtInput.focus();
-  }
-
-  function toggleFav(name) {
-    if (state.favs.includes(name)) {
-      state.favs = state.favs.filter(n => n !== name);
-    } else {
-      state.favs.push(name);
-    }
-  }
-
-  // ---- Renderers ----
+  // ---- 畫面渲染 ----
   function renderAll() {
-    renderStatusAndSettings();
+    renderSettingsAndContext();
     renderFavs();
     const dayCalc = E.calcDay(REG, state.items, getCtx(), state.custom);
     renderVerdict(dayCalc);
@@ -3149,166 +2957,198 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     saveState();
   }
 
-  // 輸入金額時不重建整個 input，避免游標跳動
-  function softRefreshVerdictAndRow(itemId) {
+  function softRefreshRow(itemId) {
     const ctx = getCtx();
     const dayCalc = E.calcDay(REG, state.items, ctx, state.custom);
     renderVerdict(dayCalc);
     const bestPlanId = dayCalc.best ? dayCalc.best.plan.id : ctx.currentPlan;
     state.items.forEach(it => {
-      const row = document.querySelector(`.purchase-item[data-id="${it.id}"]`);
+      const row = document.querySelector(`.item-row[data-id="${it.id}"]`);
       if (!row) return;
       const res = E.itemPoints(REG, it, bestPlanId, ctx, state.custom);
-      const ptsEl = row.querySelector('[data-pts-box]');
-      if (ptsEl) ptsEl.textContent = `${res.sure.toLocaleString('en-US')} 點`;
-      const tipWrap = row.querySelector('[data-tip-wrap]');
-      if (tipWrap) tipWrap.innerHTML = buildPayTipHtml(it, ctx);
+      const ptsEl = row.querySelector('[data-pts]');
+      if (ptsEl) ptsEl.textContent = `${res.sure} 點`;
+      const hintEl = row.querySelector('[data-hints]');
+      if (hintEl) hintEl.innerHTML = buildRowHintsHtml(it, res, ctx);
       if (openItemIds.has(it.id) && it.id === itemId) {
-        const detEl = row.querySelector('[data-detail-box]');
-        if (detEl) detEl.innerHTML = buildDetailInnerHtml(it, res.merchant, bestPlanId, ctx);
+        const detEl = row.querySelector('[data-detail]');
+        if (detEl) detEl.innerHTML = buildItemDetailHtml(it, res.merchant, bestPlanId, ctx);
       }
     });
     saveState();
   }
 
-  function renderStatusAndSettings() {
+  function renderSettingsAndContext() {
     const ctx = getCtx();
     const todayStr = clampDate(E.todayTaipei());
-    const [y, m, d] = state.date.split('-').map(Number);
-    const curPlanObj = REG.planById[ctx.currentPlan];
-    const curOpen = E.planOpen(REG, ctx.currentPlan, state.date);
-    const season = E.seasonOf(REG, state.date);
+    const [, m, d] = state.date.split('-').map(Number);
 
-    let pills = `<span class="pill">${m}/${d} 週${E.WEEKDAY[ctx.hInfo.wd]}${state.date !== todayStr ? '（模擬）' : ''}</span>`;
-    pills += ctx.holiday
-      ? `<span class="pill holiday">🎉 ${esc(ctx.hInfo.name || '假日')}・假日刷適用</span>`
-      : `<span class="pill">平日</span>`;
-    pills += `<span class="pill ${curOpen ? 'ok' : 'warn'}">目前方案：${esc(curPlanObj.name)}${curOpen ? '' : '（非開放期）'}</span>`;
-    pills += ctx.lv2
-      ? `<span class="pill">LEVEL 2 自扣</span>`
-      : `<span class="pill warn">LEVEL 1（上限 1.3%）</span>`;
-    if (season) pills += `<span class="pill holiday">✨ Chill刷 2.0 名單</span>`;
-    if (ctx.lp) pills += `<span class="pill ok">🎫 LINE Pay 加碼券</span>`;
-
-    $('statusTags').innerHTML = pills;
-    $('quickTodayBtn').hidden = state.date === todayStr;
-
-    $('currentPlanSelect').value = ctx.currentPlan;
-    $('currentPlanWarn').textContent = curOpen
-      ? ''
-      : `提醒：「${curPlanObj.name}」在 ${state.date} 不在開放切換期間（${curPlanObj.open.join(' ～ ')}）。`;
+    // 單行精簡狀態文字
+    const tags = [`${m}/${d}(${E.WEEKDAY[ctx.hInfo.wd]})`];
+    if (ctx.holiday) tags.push('假日');
+    if (!ctx.lv2) tags.push('LV1');
+    if (ctx.lp) tags.push('LP券');
+    $('contextDateText').textContent = tags.join('・');
+    $('inlineCurrentPlan').value = ctx.currentPlan;
 
     $('dateInput').value = state.date;
+    $('todayBtn').hidden = state.date === todayStr;
     $('holidayCheck').checked = ctx.holiday;
-    let hDesc = `自動判斷：${ctx.hInfo.label}`;
-    if (state.holidayOverride !== null) hDesc = `手動覆寫為「${ctx.holiday ? '假日' : '平日'}」（原為 ${ctx.hInfo.label}）`;
-    if (!E.planOpen(REG, 'chill', state.date)) hDesc += '｜注意：此日期 Chill刷 不開放切換';
-    $('holidayDesc').textContent = hDesc;
+    $('holidayDesc').textContent = ctx.hInfo.label + (E.seasonOf(REG, state.date) ? '（已套用 2027 Chill刷 2.0 名單）' : '');
 
     $('lv2Check').checked = state.lv2;
     const cInfo = E.couponOf(REG, state.date);
     $('lpCouponCheck').disabled = !cInfo || !state.lv2;
     $('lpCouponCheck').checked = ctx.lp;
-    $('lpCouponTitle').textContent = cInfo
-      ? `已領 ${m} 月 LINE Pay 加碼券（+${cInfo.rate}%）`
-      : '當月無 LINE Pay 加碼券活動';
-    $('lpCouponDesc').textContent = cInfo
-      ? `額外加碼 ${cInfo.rate}%（每月上限 ${cInfo.cap} 點，逐筆無條件捨去，須設定自動扣繳 LEVEL 2）`
-      : '目前官方公告加碼券活動至 2027 年 3 月底止';
+    $('lpCouponTitle').textContent = cInfo ? `已領 ${m} 月 LINE Pay 加碼券（+${cInfo.rate}%）` : '當月無 LINE Pay 加碼券';
+    $('lpCouponDesc').textContent = cInfo ? `每月上限 ${cInfo.cap} 點` : '';
 
-    // 自訂店家清單
+    // 最近 7 天歷史紀錄
+    $('historyBox').innerHTML = state.history.length
+      ? state.history.map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)">
+          <span><b>${esc(h.date.slice(5))}</b>・${esc(h.planName)}（${h.pts} 點／$${h.totalAmt.toLocaleString('en-US')}）</span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn-text accent" data-hrestore="${esc(h.date)}">載入</button>
+            <button type="button" class="btn-text" data-hdel="${esc(h.date)}">✕</button>
+          </span>
+        </div>`).join('')
+      : '<p class="small">尚無歸檔紀錄（隔天開啟時可一鍵歸檔前日消費）。</p>';
+
+    // 自訂店家
     const cNames = Object.keys(state.custom);
     $('customStoreList').innerHTML = cNames.length
       ? cNames.map(n => {
           const curCat = (state.custom[n] && state.custom[n].cat) || 'general';
-          const isOverride = REG.byName.has(n);
           const opts = E.CATS.map(c => `<option value="${esc(c.id)}"${c.id === curCat ? ' selected' : ''}>${esc(c.short)}</option>`).join('');
-          return `<div class="my-store-row">
-            <span><b>${esc(n)}</b> <span class="small">${isOverride ? '（覆寫推測）' : '（自訂新增）'}</span></span>
-            <select class="input" style="min-height:36px" data-cname="${esc(n)}">${opts}</select>
-            <button type="button" class="btn btn-sm" data-cdel="${esc(n)}">${isOverride ? '還原' : '刪除'}</button>
+          return `<div style="display:grid;grid-template-columns:1fr 96px auto;gap:6px;align-items:center;padding:4px 0">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span>
+            <select class="input" style="height:32px;font-size:0.84rem" data-cname="${esc(n)}">${opts}</select>
+            <button type="button" class="btn btn-sm" data-cdel="${esc(n)}">✕</button>
           </div>`;
         }).join('')
-      : '<p class="small">目前尚無自訂或覆寫類型的店家。</p>';
+      : '<p class="small">尚無自訂店家</p>';
   }
 
   function renderFavs() {
-    $('editFavBtn').textContent = editingFavs ? '完成編輯' : '編輯';
+    $('editFavBtn').textContent = editingFavs ? '完成' : '編輯';
     $('resetFavBtn').hidden = !editingFavs;
-    if (!state.favs.length) {
-      $('favChips').innerHTML = '<span class="small">尚無常用店家，可在「查店家」加入或點「恢復預設」。</span>';
-      return;
-    }
     $('favChips').innerHTML = state.favs.map(name => {
       const label = E.stripNote(name) || name;
       return `<button type="button" class="chip" data-fav="${esc(name)}">
-        <span>${esc(label)}</span>${editingFavs ? '<span aria-hidden="true">✕</span>' : ''}
+        <span>${esc(label)}</span>${editingFavs ? '<span>✕</span>' : ''}
       </button>`;
     }).join('');
   }
 
-  function buildPayTipHtml(item, ctx) {
-    const tip = E.betterPayTip(REG, item, ctx, state.custom);
-    if (!tip) return '';
-    const gainText = tip.gainPts !== null && tip.gainPts > 0
-      ? `可拿 <b>${tip.pts} 點</b>（多 +${tip.gainPts} 點，最高 ${E.fmtRate(tip.rate)}）`
-      : `切「${esc(tip.planName)}」享最高 <b>${E.fmtRate(tip.rate)}</b>`;
-    return `<div class="pay-tip-bar">
-      <span>💡 改用「<b>${esc(tip.payShort)}</b>」付款${gainText}</span>
-      <button type="button" class="btn btn-sm btn-outline-red" data-switch-pay="${esc(tip.pay)}">改用 ${esc(tip.payShort)}</button>
-    </div>`;
+  function renderVerdict(dayCalc) {
+    const hero = $('verdictHero');
+    const planEl = $('verdictPlanName');
+    const ptsEl = $('verdictPtsText');
+    const advEl = $('verdictAdviceText');
+    const doneBtn = $('markSwitchedBtn');
+
+    hero.classList.remove('is-switch', 'is-stay');
+    doneBtn.hidden = true;
+
+    if (dayCalc.verdict === 'empty') {
+      planEl.className = 'hero-plan idle';
+      planEl.textContent = '尚未加入消費';
+      ptsEl.textContent = '';
+      advEl.textContent = '輸入店家與金額，自動算 23:59 前切哪個最多點';
+    } else if (dayCalc.verdict === 'no_amt') {
+      planEl.className = 'hero-plan idle';
+      planEl.textContent = '請輸入消費金額';
+      ptsEl.textContent = '';
+      advEl.textContent = '在下方明細填入金額即可算出點數';
+    } else if (dayCalc.verdict === 'zero') {
+      planEl.className = 'hero-plan idle';
+      planEl.textContent = '各方案皆 0 點';
+      ptsEl.textContent = '0 點';
+      advEl.textContent = '不需切換（不回饋通路、支付不適用或未達 1 點門檻）';
+    } else if (dayCalc.verdict === 'stay') {
+      hero.classList.add('is-stay');
+      planEl.className = 'hero-plan stay';
+      planEl.textContent = `不用切（保留${dayCalc.cur.plan.name}）`;
+      ptsEl.textContent = `${dayCalc.cur.sure.toLocaleString('en-US')} 點`;
+      advEl.textContent = '目前方案已是最高點數，省下今日切換次數';
+    } else {
+      hero.classList.add('is-switch');
+      const tieNames = dayCalc.ties.length > 2
+        ? `${dayCalc.best.plan.name} 等`
+        : dayCalc.ties.map(t => t.plan.name).join('／');
+      planEl.className = 'hero-plan';
+      planEl.textContent = `切 ${tieNames}`;
+      ptsEl.textContent = `${dayCalc.best.sure.toLocaleString('en-US')} 點`;
+      advEl.textContent = `比目前「${dayCalc.cur.plan.name}」（${dayCalc.cur.sure} 點）多 +${dayCalc.diffPts} 點${dayCalc.couponCapped ? '・LP券已封頂' : ''}`;
+      doneBtn.hidden = false;
+    }
+
+    const maxPts = Math.max(1, dayCalc.best ? dayCalc.best.sure : 1);
+    const curId = getCtx().currentPlan;
+    $('verdictRankList').innerHTML = dayCalc.rows.map(r => {
+      const isTop = dayCalc.best && dayCalc.best.sure > 0 && r.sure === dayCalc.best.sure && r.open;
+      const pct = Math.round((r.sure / maxPts) * 100);
+      const tag = !r.open ? ' (未開放)' : r.plan.id === curId ? ' (目前)' : '';
+      return `<li class="rank-row${isTop ? ' top' : ''}">
+        <span>${esc(r.plan.name)}</span>
+        <div class="rank-track"><div class="rank-fill" style="width:${pct}%"></div></div>
+        <span class="num rank-pts">${r.sure} 點<span class="small">${esc(tag)}</span></span>
+      </li>`;
+    }).join('');
   }
 
-  function buildDetailInnerHtml(item, m, bestPlanId, ctx) {
-    const parts = [];
+  function buildRowHintsHtml(item, res, ctx) {
+    const hints = [];
+    const tip = E.betterPayTip(REG, item, ctx, state.custom);
+    if (tip) {
+      const txt = tip.gainPts !== null && tip.gainPts > 0
+        ? `改用「${tip.payShort}」可拿 ${tip.pts} 點（+${tip.gainPts} 點）`
+        : `改用「${tip.payShort}」享最高 ${E.fmtRate(tip.rate)}`;
+      hints.push(`<div class="item-hint tip">
+        <span>💡 ${esc(txt)}</span>
+        <button type="button" class="btn-text accent" style="padding:0" data-switch-pay="${esc(tip.pay)}">改用</button>
+      </div>`);
+    } else if (res.warning) {
+      hints.push(`<div class="item-hint warn"><span>⚠ ${esc(res.warning)}</span></div>`);
+    }
+    return hints.join('');
+  }
+
+  function buildItemDetailHtml(item, m, bestPlanId, ctx) {
+    const out = [];
     if (m.guess || m.custom) {
-      parts.push(`<div>
-        <b>設定店家回饋類型</b> <span class="small">（${m.guess ? '預設為系統推測' : '您自訂的店家'}，實際依刷卡簽單行業別為準）</span>
-        <div class="cat-grid">
-          ${E.CATS.map(c => {
-            const on = !m.needsCat && m.catId === c.id;
-            return `<button type="button" class="cat-btn" data-set-cat="${esc(c.id)}" aria-pressed="${on}">
-              <b>${esc(c.short)}</b><small>${esc(c.hint)}</small>
-            </button>`;
-          }).join('')}
+      out.push(`<div>
+        <span class="small">分類（${m.guess ? '系統推測' : '自訂'}，依實際簽單為準）：</span>
+        <div class="cat-pills">
+          ${E.CATS.map(c => `<button type="button" class="chip" data-set-cat="${esc(c.id)}" aria-pressed="${!m.needsCat && m.catId === c.id}">${esc(c.short)}</button>`).join('')}
         </div>
       </div>`);
-    } else {
-      parts.push(`<div>類型：<b>${esc(E.tagLabel(m))}</b></div>`);
     }
 
     const warn = E.ncccWarn(NCCC, m);
-    if (warn) parts.push(`<div class="alert alert-warn" style="margin:0">${esc(warn)}</div>`);
-    if (m.note) parts.push(`<p class="muted">${esc(m.note)}</p>`);
+    if (warn) out.push(`<div style="color:var(--warn)">⚠ ${esc(warn)}</div>`);
+    if (m.note) out.push(`<div class="muted">${esc(m.note)}</div>`);
 
-    // 列出這筆消費在各方案的點數與回饋率
-    const planRows = REG.plans.map(p => {
-      const r = E.itemPoints(REG, item, p.id, ctx, state.custom);
-      return { p, r };
-    }).filter(x => x.r.ev.sure.rate > 0 || x.r.sure > 0)
+    const rows = REG.plans
+      .map(p => ({ p, r: E.itemPoints(REG, item, p.id, ctx, state.custom) }))
+      .filter(x => x.r.ev.sure.rate > 0 || x.r.sure > 0)
       .sort((a, b) => b.r.sure - a.r.sure || b.r.ev.sure.rate - a.r.ev.sure.rate);
 
-    if (planRows.length) {
-      const lis = planRows.map(x => {
-        const isBest = x.p.id === bestPlanId;
-        const rateTxt = E.fmtRate(x.r.ev.sure.rate + (x.r.lpBonus > 0 ? E.couponOf(REG, ctx.date).rate : 0));
-        return `<li style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--line);${isBest ? 'color:var(--red-tx);font-weight:700' : ''}">
-          <span>${esc(x.p.name)}（${rateTxt}・${esc(x.r.ev.sure.why)}）${isBest ? ' ★建議' : ''}</span>
-          <span class="num">${x.r.sure} 點</span>
-        </li>`;
-      }).join('');
-      parts.push(`<div><span class="small">此筆消費於各方案點數：</span><ul style="list-style:none;margin-top:4px">${lis}</ul></div>`);
-    } else {
-      parts.push(`<div class="muted">此筆消費在所有方案皆為 0 點（${esc(m.exWhy || '金額過低或支付方式不適用')}）。</div>`);
+    if (rows.length) {
+      const summary = rows.slice(0, 4).map(x => {
+        const rate = E.fmtRate(x.r.ev.sure.rate + (x.r.lpBonus > 0 ? E.couponOf(REG, ctx.date).rate : 0));
+        const mark = x.p.id === bestPlanId ? '★' : '';
+        return `${mark}${x.p.name} ${rate}(${x.r.sure}點)`;
+      }).join(' ｜ ');
+      out.push(`<div class="small">各方案：${esc(summary)}</div>`);
     }
 
     const isFav = state.favs.includes(m.name);
-    parts.push(`<div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)">
-      <button type="button" class="btn-link" data-item-fav>${isFav ? '★ 從常用移除' : '☆ 加入常用店家'}</button>
-      <button type="button" class="btn-link" data-remove-item>🗑 移除此筆消費</button>
+    out.push(`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px">
+      <button type="button" class="btn-text" data-item-fav>${isFav ? '★ 移除常用' : '☆ 加常用'}</button>
+      <button type="button" class="btn-text accent" data-remove>刪除此筆</button>
     </div>`);
-
-    return parts.join('');
+    return out.join('');
   }
 
   function renderPurchases(dayCalcInput) {
@@ -3316,26 +3156,28 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
     const dayCalc = dayCalcInput || E.calcDay(REG, state.items, ctx, state.custom);
     const bestPlanId = dayCalc.best ? dayCalc.best.plan.id : ctx.currentPlan;
 
-    $('itemCountLabel').textContent = state.items.length ? `（共 ${state.items.length} 筆）` : '';
+    $('itemCountLabel').textContent = state.items.length ? `(${state.items.length})` : '';
     $('clearItemsBtn').hidden = !state.items.length;
 
     let notices = '';
     if (importBannerText) {
-      notices += `<div class="alert alert-ok">
-        <span>${esc(importBannerText)}</span>
-        <button type="button" class="btn btn-sm" data-dismiss-import>知道了</button>
-      </div>`;
+      notices += `<div class="notice-strip notice-ok"><span>${esc(importBannerText)}</span><button type="button" class="btn-text" data-dismiss-import>✕</button></div>`;
     }
-    if (state.example && state.items.length) {
-      notices += `<div class="alert alert-info">
-        <span>目前顯示的是<b>範例消費</b>，可直接修改金額、清空，或點上方「📋 貼上通知／文字」匯入今日實際消費。</span>
-        <button type="button" class="btn btn-sm" data-clear-example>清空範例</button>
+    if (!state.example && state.items.length && state.itemsDate && state.itemsDate !== state.date) {
+      notices += `<div class="notice-strip notice-warn">
+        <span>📅 這是 ${esc(state.itemsDate.slice(5))} 的消費紀錄</span>
+        <button type="button" class="btn btn-sm" data-archive-prev>歸檔並開始今天</button>
+      </div>`;
+    } else if (state.example && state.items.length) {
+      notices += `<div class="notice-strip notice-info">
+        <span>目前為範例資料</span>
+        <button type="button" class="btn-text accent" data-clear-example>清空開始記帳</button>
       </div>`;
     }
     $('calcNoticeBox').innerHTML = notices;
 
     if (!state.items.length) {
-      $('purchaseList').innerHTML = '<p class="muted" style="padding:16px 0;text-align:center">今天還沒有消費紀錄，請從上方搜尋店家或點選「常用店家捷徑」加入。</p>';
+      $('purchaseList').innerHTML = '<p class="muted" style="text-align:center;padding:18px 0">尚無消費，請從上方輸入或點選常用店家</p>';
       return;
     }
 
@@ -3344,279 +3186,126 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       const m = res.merchant;
       const isOpen = openItemIds.has(it.id);
       const payOpts = E.PAYS.map(p => `<option value="${esc(p.id)}"${p.id === it.pay ? ' selected' : ''}>${esc(p.short)}</option>`).join('');
+      const flagTag = m.needsCat ? '<span class="item-tag">選分類</span>' : '';
 
-      return `<div class="purchase-item" data-id="${it.id}">
-        <div class="purchase-main">
-          <div class="purchase-title">
-            <span>${esc(m.shortName)}</span>
-            <span class="pill">${esc(E.tagLabel(m))}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="num pts-badge" data-pts-box>${res.sure.toLocaleString('en-US')} 點</span>
-            <button type="button" class="btn btn-sm" data-toggle-detail aria-expanded="${isOpen}">${isOpen ? '收合 ▲' : '詳情 ▼'}</button>
-          </div>
+      return `<div class="item-row" data-id="${it.id}">
+        <div class="item-line">
+          <div class="item-name" title="${esc(m.name)}">${esc(m.shortName)}${flagTag}</div>
+          <input id="amt-${it.id}" class="amt-input num" data-role="amt" type="text" inputmode="numeric" maxlength="6" placeholder="$金額" value="${it.amt ? it.amt.toLocaleString('en-US') : ''}" aria-label="${esc(m.name)} 金額">
+          <select class="pay-select" data-role="pay" aria-label="付款方式">${payOpts}</select>
+          <span class="num item-pts" data-pts>${res.sure} 點</span>
+          <button type="button" class="more-btn" data-more aria-label="更多設定">${isOpen ? '▲' : '⋯'}</button>
         </div>
-        <div class="purchase-controls">
-          <label class="money-box num">
-            <span>NT$</span>
-            <input id="amt-${it.id}" data-role="amt" type="text" inputmode="numeric" maxlength="6" placeholder="輸入金額" value="${it.amt ? it.amt.toLocaleString('en-US') : ''}" aria-label="${esc(m.name)} 消費金額">
-          </label>
-          <select class="input" style="min-height:40px" data-role="pay" aria-label="${esc(m.name)} 付款方式">${payOpts}</select>
-          <button type="button" class="btn btn-sm" data-remove-item title="刪除此筆" aria-label="刪除 ${esc(m.name)}">✕</button>
-        </div>
-        <div data-tip-wrap>${buildPayTipHtml(it, ctx)}</div>
-        <div class="purchase-detail" data-detail-box ${isOpen ? '' : 'hidden'}>
-          ${isOpen ? buildDetailInnerHtml(it, m, bestPlanId, ctx) : ''}
+        <div data-hints>${buildRowHintsHtml(it, res, ctx)}</div>
+        <div class="item-detail" data-detail ${isOpen ? '' : 'hidden'}>
+          ${isOpen ? buildItemDetailHtml(it, m, bestPlanId, ctx) : ''}
         </div>
       </div>`;
     }).join('');
   }
 
-  function renderVerdict(dayCalc) {
-    const ctx = getCtx();
-    const todayStr = clampDate(E.todayTaipei());
-    const isToday = state.date === todayStr;
-    const [y, m, d] = state.date.split('-').map(Number);
-    const eyebrow = isToday ? '今日睡前（23:59 前）切換建議' : `${m}/${d} 模擬試算切換建議`;
-
-    $('verdictEyebrow').textContent = eyebrow;
-    $('mobileBarEyebrow').textContent = eyebrow;
-
-    const planEl = $('verdictPlanName');
-    const totalEl = $('verdictTotalLine');
-    const adviceEl = $('verdictAdviceBox');
-    const floatBar = $('mobileFloatBar');
-    floatBar.classList.remove('stay-bar');
-
-    if (dayCalc.verdict === 'empty') {
-      planEl.className = 'verdict-plan muted-plan';
-      planEl.textContent = '尚未加入消費';
-      totalEl.textContent = '';
-      adviceEl.className = 'verdict-advice none';
-      adviceEl.textContent = '輸入今天刷卡的店家與金額，自動算出最高點數方案。';
-      $('mobileBarMain').textContent = '尚未加入消費';
-    } else if (dayCalc.verdict === 'no_amt') {
-      planEl.className = 'verdict-plan muted-plan';
-      planEl.textContent = '請輸入消費金額';
-      totalEl.textContent = '';
-      adviceEl.className = 'verdict-advice none';
-      adviceEl.textContent = '輸入金額後即可計算台新 Point（逐筆小數點後無條件捨去）。';
-      $('mobileBarMain').textContent = '請輸入消費金額';
-    } else if (dayCalc.verdict === 'zero') {
-      planEl.className = 'verdict-plan muted-plan';
-      planEl.textContent = '各方案皆為 0 點';
-      totalEl.textContent = '請留意是否為不回饋通路、小額未滿 1 點或支付方式不適用';
-      adviceEl.className = 'verdict-advice none';
-      adviceEl.textContent = '不需切換方案（切哪個都是 0 點）。';
-      $('mobileBarMain').textContent = '各方案皆為 0 點';
-    } else if (dayCalc.verdict === 'stay') {
-      const curName = dayCalc.cur.plan.name;
-      planEl.className = 'verdict-plan stay';
-      planEl.textContent = `${curName}（不用切）`;
-      totalEl.innerHTML = `共得台新 Point <b class="num" style="font-size:1.35rem;color:var(--tx)">${dayCalc.cur.sure.toLocaleString('en-US')}</b> 點`;
-      adviceEl.className = 'verdict-advice stay';
-      adviceEl.textContent = `✓ 您目前的方案「${curName}」已可拿滿最高點數，不需浪費今日切換次數！`;
-      floatBar.classList.add('stay-bar');
-      $('mobileBarMain').textContent = `不用切（保留${curName}）・${dayCalc.cur.sure} 點`;
-    } else {
-      const tieNames = dayCalc.ties.length > 2
-        ? `${dayCalc.best.plan.name} 等 ${dayCalc.ties.length} 方案`
-        : dayCalc.ties.map(t => t.plan.name).join('／');
-      planEl.className = 'verdict-plan';
-      planEl.textContent = tieNames;
-      totalEl.innerHTML = `共得台新 Point <b class="num" style="font-size:1.4rem;color:var(--tx)">${dayCalc.best.sure.toLocaleString('en-US')}</b> 點`;
-      adviceEl.className = 'verdict-advice switch';
-      adviceEl.textContent = `⚡ 建議於 23:59 前切到「${dayCalc.best.plan.name}」，比目前方案「${dayCalc.cur.plan.name}」（${dayCalc.cur.sure} 點）多拿 +${dayCalc.diffPts} 點！`;
-      $('mobileBarMain').textContent = `切 ${dayCalc.best.plan.name}・共 ${dayCalc.best.sure} 點（+${dayCalc.diffPts}）`;
-    }
-
-    const maxPts = Math.max(1, dayCalc.best ? dayCalc.best.sure : 1);
-    $('verdictRankList').innerHTML = dayCalc.rows.map(r => {
-      const isTop = dayCalc.best && dayCalc.best.sure > 0 && r.sure === dayCalc.best.sure && r.open;
-      const isCur = r.plan.id === ctx.currentPlan;
-      const pct = Math.round((r.sure / maxPts) * 100);
-      const offNote = !r.open ? '未開放' : r.nonHolidayOff ? '非假日' : isCur ? '目前方案' : '';
-      return `<li class="rank-row${isTop ? ' top' : ''}">
-        <span>${esc(r.plan.name)}</span>
-        <div class="rank-track"><div class="rank-fill" style="width:${pct}%"></div></div>
-        <span class="num rank-pts">${r.sure.toLocaleString('en-US')} 點${offNote ? `<small>${esc(offNote)}</small>` : ''}</span>
-      </li>`;
-    }).join('');
-
-    const notes = ['每日限正卡人於 Richart Life App 切換一次，當日 00:00–23:59 消費皆依最終方案計算。'];
-    if (!ctx.lv2) notes.push('⚠ 目前未勾選自動扣繳（以 LEVEL 1 加碼上限 1.3% 計算）。');
-    if (dayCalc.couponCapped) notes.push(`⚠ LINE Pay 加碼券已達當月上限 ${dayCalc.lpCap} 點並自動封頂。`);
-    $('verdictFootnote').innerHTML = notes.map(esc).join('<br>');
-  }
-
-  // ---- 查店家渲染 ----
+  // ---- 查店家極簡渲染 ----
   function renderLookupResult() {
     const box = $('lookupResultBox');
-    if (!lookupTargetName) {
-      box.innerHTML = '';
-      return;
-    }
+    if (!lookupTargetName) { box.innerHTML = ''; return; }
     const ctx = getCtx();
     const cmp = E.compareMerchant(REG, lookupTargetName, ctx, state.custom);
     const m = cmp.merchant;
     const isFav = state.favs.includes(m.name);
-
     const bestPayId = cmp.sureBest.primary ? cmp.sureBest.primary.cell.pay : (m.defaultPay || 'card');
 
-    // 組裝確定最佳推薦卡片
-    let sureHtml = '';
+    let heroHtml = '';
     if (cmp.sureBest.primary) {
       const byPlan = new Map();
       cmp.sureBest.combos.forEach(({ plan, cell }) => {
         if (!byPlan.has(plan.name)) byPlan.set(plan.name, []);
         byPlan.get(plan.name).push(E.PAY_MAP[cell.pay].short);
       });
-      const planTitle = byPlan.size > 3 ? '任意方案皆同率' : [...byPlan.keys()].join('／');
-      const payText = [...byPlan.entries()].map(([pName, pList]) =>
-        byPlan.size === 1 ? `使用 <b>${esc(pList.join('／'))}</b> 付款` : `${esc(pName)}：${esc(pList.join('／'))}`
-      ).join('；');
-      const perk = cmp.sureBest.primary.cell.perk ? `<div class="small" style="color:var(--green);margin-top:4px">✨ ${esc(cmp.sureBest.primary.cell.perk)}</div>` : '';
-      sureHtml = `<div class="best-box highlight">
-        <span class="muted">確定拿得到・最划算組合</span>
+      const planTitle = byPlan.size > 3 ? '不限方案' : [...byPlan.keys()].join('／');
+      const payList = [...new Set(cmp.sureBest.combos.map(c => E.PAY_MAP[c.cell.pay].short))].join('／');
+      const actionNote = cmp.adviceKind === 'stay'
+        ? `✓ 目前已在「${cmp.curPlan.name}」，不用切換`
+        : cmp.adviceKind === 'switch'
+          ? `⚡ 建議切到「${cmp.sureBest.primary.plan.name}」（比目前多 +${E.fmtRateNum(cmp.diffRate)}%）`
+          : '一般基本回饋';
+      const overseasFeeNote = (m.overseas && bestPayId === 'card')
+        ? '<div class="small" style="margin-top:4px">※ 海外刷卡另收 1.5% 手續費，扣除後淨回饋約 ' + E.fmtRateNum(Math.max(0, cmp.sureBest.rate - 1.5)) + '%（日韓用台新Pay+切Pay著刷 3.8% 免手續費）</div>'
+        : '';
+      const perkNote = cmp.sureBest.primary.cell.perk
+        ? `<div class="small" style="color:var(--green);margin-top:4px">✨ ${esc(cmp.sureBest.primary.cell.perk)}</div>`
+        : '';
+
+      heroHtml = `<div class="lookup-hero">
+        <span class="small">最划算刷法</span>
         <span class="big">${esc(planTitle)}・<span class="num">${E.fmtRate(cmp.sureBest.rate)}</span></span>
-        <div style="font-size:0.9rem">${payText}</div>
-        ${perk}
+        <div style="font-size:0.9rem">付款方式：<b>${esc(payList)}</b>（${esc(actionNote)}）</div>
+        ${perkNote}${overseasFeeNote}
       </div>`;
     } else {
-      sureHtml = `<div class="best-box">
-        <span class="muted">確定回饋</span>
-        <span class="big" style="color:var(--tx2)">0%（不回饋項目）</span>
-        <div class="small">${esc(m.exWhy || '此店家無回饋')}</div>
-      </div>`;
+      heroHtml = `<div class="notice-strip notice-warn">0% 無回饋（${esc(m.exWhy || '屬不回饋項目')}）</div>`;
     }
 
-    // 若最佳組合不是單純刷卡，並排顯示「只能刷實體卡時」
-    let cardOnlyHtml = '';
-    if (cmp.cardOnly.rate !== cmp.sureBest.rate) {
-      const cTitle = cmp.cardOnly.primary ? `${cmp.cardOnly.primary.plan.name}・${E.fmtRate(cmp.cardOnly.rate)}` : '0%（刷卡無回饋）';
-      cardOnlyHtml = `<div class="best-box">
-        <span class="muted">只能刷實體卡／Apple Pay 時</span>
-        <span class="big">${esc(cTitle)}</span>
-        <div class="small">${cmp.cardOnly.primary ? esc(cmp.cardOnly.primary.cell.why) : '請改用指定行動支付'}</div>
-      </div>`;
-    }
-
-    // 與目前方案比較提示
-    let adviceBanner = '';
-    if (cmp.adviceKind === 'stay') {
-      adviceBanner = `<div class="alert alert-ok">✓ 您目前的方案「<b>${esc(cmp.curPlan.name)}</b>」就是最佳方案（${E.fmtRate(cmp.sureBest.rate)}），結帳不用切！</div>`;
-    } else if (cmp.adviceKind === 'switch') {
-      adviceBanner = `<div class="alert alert-info">⚡ 建議切到「<b>${esc(cmp.sureBest.primary.plan.name)}</b>」（${E.fmtRate(cmp.sureBest.rate)}），比目前方案「${esc(cmp.curPlan.name)}」（${E.fmtRate(cmp.curRateUnderBestPay)}）高出 <b>+${E.fmtRateNum(cmp.diffRate)}%</b>！</div>`;
-    } else if (cmp.adviceKind === 'base') {
-      adviceBanner = `<div class="alert alert-warn">此通路無指定加碼，各方案一般刷卡皆為基本回饋 ${E.fmtRate(cmp.sureBest.rate)}（若現場支援台新Pay／LINE Pay 可看下方Pay著刷）。</div>`;
-    }
-
-    // 若現場支援台新Pay / TWQR / LINE Pay 可更高
     let maybeHtml = '';
     if (cmp.maybeHigher.length) {
-      const items = cmp.maybeHigher.map(x =>
-        `<li>若現場可刷 <b>${esc(x.payShort)}</b> → 切「<b>${esc(x.plan.name)}</b>」享 <b class="num">${E.fmtRate(x.rate)}</b>${x.perk ? `（${esc(x.perk)}）` : ''}</li>`
-      ).join('');
-      maybeHtml = `<div class="alert alert-info" style="display:block">
-        <b>💡 若該門市現場接受以下行動支付，回饋還可以更高：</b>
-        <ul style="margin-top:6px;padding-left:1.2rem">${items}</ul>
-      </div>`;
+      const txt = cmp.maybeHigher.map(x => `${x.payShort} → 切${x.plan.name} ${E.fmtRate(x.rate)}`).join('；');
+      maybeHtml = `<div class="notice-strip notice-info"><span>💡 若現場支援：${esc(txt)}</span></div>`;
     }
 
     const warn = E.ncccWarn(NCCC, m);
-    const maxMatrixRate = cmp.allBest.rate;
-
-    // 8 方案 × 各付款方式完整矩陣表
+    const maxRate = cmp.allBest.rate;
     const ths = cmp.cols.map(c => `<th>${esc(E.PAY_MAP[c].short)}</th>`).join('');
     const trs = cmp.matrix.map(row => {
-      const badge = !row.open ? ' <span class="small">（未開放）</span>' : row.nonHolidayOff ? ' <span class="small">（非假日）</span>' : '';
       const tds = row.cells.map(cell => {
-        const cls = cell.sure <= 0 ? 'zero-cell' : (cell.sure === maxMatrixRate && maxMatrixRate > 0 ? 'top-cell' : '');
-        const optHint = cell.opt > cell.sure ? ` <span class="small">(${E.fmtRate(cell.opt)}?)</span>` : '';
-        return `<td class="num ${cls}">${E.fmtRate(cell.sure)}${optHint}</td>`;
+        const cls = cell.sure <= 0 ? 'zero-cell' : (cell.sure === maxRate && maxRate > 0 ? 'top-cell' : '');
+        return `<td class="num ${cls}">${E.fmtRate(cell.sure)}</td>`;
       }).join('');
-      return `<tr><td><b>${esc(row.plan.name)}</b>${badge}</td>${tds}</tr>`;
+      return `<tr><td>${esc(row.plan.name)}${!row.open ? '<span class="small">(未開)</span>' : ''}</td>${tds}</tr>`;
     }).join('');
 
     box.innerHTML = `<article class="card">
-      <div class="section-head" style="flex-wrap:wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <h2 style="font-size:1.3rem">${esc(m.name)}</h2>
-          <span class="muted">${esc(E.tagLabel(m))}</span>
+          <h2 style="font-size:1.15rem">${esc(m.name)}</h2>
+          <span class="small">${esc(E.tagLabel(m))}</span>
         </div>
-        <div style="display:flex;wrap:wrap;gap:8px">
-          <button type="button" class="btn btn-sm" data-lookup-fav="${esc(m.name)}">${isFav ? '★ 已在常用' : '☆ 加入常用'}</button>
-          <button type="button" class="btn btn-sm btn-primary" data-lookup-add="${esc(m.name)}" data-pay="${esc(bestPayId)}">＋ 加入今日試算</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-sm" data-lookup-fav="${esc(m.name)}">${isFav ? '★ 常用' : '☆ 常用'}</button>
+          <button type="button" class="btn btn-sm btn-primary" data-lookup-add="${esc(m.name)}" data-pay="${esc(bestPayId)}">＋ 加入試算</button>
         </div>
       </div>
-
-      ${adviceBanner}
-      <div class="best-grid">${sureHtml}${cardOnlyHtml}</div>
+      ${heroHtml}
       ${maybeHtml}
-      ${warn ? `<div class="alert alert-warn">${esc(warn)}</div>` : ''}
-      ${m.note ? `<p class="muted" style="margin-bottom:10px">📌 ${esc(m.note)}</p>` : ''}
-
-      <details class="acc" open>
-        <summary>完整 8 大方案 × 付款方式回饋率對照表</summary>
+      ${warn ? `<div class="notice-strip notice-warn">${esc(warn)}</div>` : ''}
+      ${m.note ? `<p class="muted" style="margin:6px 0">${esc(m.note)}</p>` : ''}
+      <details class="acc" style="margin-top:6px">
+        <summary>查看完整回饋率對照表</summary>
         <div class="acc-body">
-          <div class="table-wrap">
-            <table class="matrix-table">
-              <thead><tr><th>權益方案</th>${ths}</tr></thead>
-              <tbody>${trs}</tbody>
-            </table>
-          </div>
-          ${cmp.extraLp > 0 ? `<p class="small">※ LINE Pay 欄位已疊加當月 LINE Pay 加碼券 +${cmp.extraLp}%。</p>` : ''}
+          <div class="table-wrap"><table class="matrix-table"><thead><tr><th>方案</th>${ths}</tr></thead><tbody>${trs}</tbody></table></div>
         </div>
       </details>
     </article>`;
   }
 
-  // ---- 方案總覽渲染（支援 2026 版與 2027 Q1 Chill刷 2.0 切換）----
   function renderPlanCatalog() {
     document.querySelectorAll('#catalogSeasonSwitch button').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.cseason === catalogYear));
     });
-
     const catalog = REG.R.planCatalog || [];
     const s2027 = (REG.R.chillSeasons || [])[0];
 
     $('planCatalogBox').innerHTML = catalog.map(p => {
-      let periodText = `${p.period.start} ～ ${p.period.end}`;
-      let channelsHtml = '';
-
+      let body = '';
       if (p.name === 'Chill刷' && catalogYear === '2027' && s2027) {
-        periodText = `${s2027.start} ～ ${s2027.end}（Chill刷 2.0 新名單）`;
-        channelsHtml = ['10', '5', '3.3'].map(rateKey => {
-          const stores = (s2027.rates && s2027.rates[rateKey]) || [];
-          return `<div class="channel-item">
-            <div><b>Chill刷 2.0 指定品牌</b> <span class="num" style="color:var(--red-tx)">${rateKey}%</span></div>
-            <div class="small" style="margin-top:4px">${esc(stores.join('、'))}</div>
-          </div>`;
-        }).join('');
+        body = ['10', '5', '3.3'].map(r => `<div><b>${r}%</b>：${esc((s2027.rates[r] || []).join('、'))}</div>`).join('');
       } else {
-        channelsHtml = (p.channels || []).map(ch => {
-          const stores = ch.stores && ch.stores.length
-            ? `<div class="small" style="margin-top:4px">${esc(ch.stores.join('、'))}${ch.stores_complete === false ? ' 等' : ''}</div>`
-            : '';
-          const scope = ch.scope ? `<div class="small">適用範圍：${esc(ch.scope)}</div>` : '';
-          const note = ch.note ? `<div class="small">備註：${esc(ch.note)}</div>` : '';
-          const perk = ch.perk ? `<div class="small" style="color:var(--green)">✨ ${esc(ch.perk)}</div>` : '';
-          return `<div class="channel-item">
-            <div><b>${ch.theme ? `#${esc(ch.theme)}・` : ''}${esc(ch.name)}</b> <span class="num" style="color:var(--red-tx)">${ch.rate_pct}%</span></div>
-            ${scope}${stores}${perk}${note}
-          </div>`;
+        body = (p.channels || []).map(ch => {
+          const list = ch.stores && ch.stores.length ? `：${esc(ch.stores.join('、'))}` : (ch.scope ? `：${esc(ch.scope)}` : '');
+          return `<div><b>${esc(ch.name)} ${ch.rate_pct}%</b><span class="small">${list}</span></div>`;
         }).join('');
       }
-
       return `<details class="acc">
-        <summary>
-          <span><b>${esc(p.name)}</b> <span class="pill holiday">最高 ${p.max_rate_pct}%</span></span>
-          <span class="small">${esc(periodText)}</span>
-        </summary>
-        <div class="acc-body">
-          ${p.note ? `<p class="small">${esc(p.note)}</p>` : ''}
-          ${channelsHtml}
-        </div>
+        <summary><span>${esc(p.name)} <span class="muted">最高 ${p.max_rate_pct}%</span></span></summary>
+        <div class="acc-body">${body}</div>
       </details>`;
     }).join('');
   }

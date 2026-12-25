@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="台新 Richart 卡整合優化版工具：結合「睡前切換刷試算」與「結帳前店家／支付方式速查」，支援目前方案免切換判斷、2027 Chill刷 2.0、聯卡中心小額支付名單警示與離線 PWA。">
+  <meta name="description" content="台新 Richart 卡極簡好用的切換刷試算與店家查詢工具（非官方）">
   <meta name="theme-color" content="#D70C18">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="權益聰明切">
-  <title>Richart 權益聰明切 Pro｜店家速查 × 睡前切換試算（非官方整合版）</title>
+  <title>Richart 聰明切</title>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -18,95 +18,70 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <!-- 極簡頂部列（含即時版本檢查按鈕） -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256">
-          <rect width="386" height="256" rx="30" fill="#EAEDEF"/>
-          <path fill="#55595A" d="M0 37h386v48H0z"/>
-          <g fill="#9FA3A4">
-            <rect x="45" y="208" width="65" height="14" rx="7"/>
-            <rect x="122" y="208" width="65" height="14" rx="7"/>
-          </g>
-          <path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/>
-        </svg>
-        <div class="brand-title">
-          <h1>Richart 權益聰明切 Pro</h1>
-          <p class="brand-sub">
-            <span>非官方整合優化版</span>
-            <span>・規則確認 <span id="rulesDate">2026/12/24</span></span>
-          </p>
-        </div>
+        <h1>Richart 聰明切</h1>
+        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.2.0</button>
       </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="themeBtn" aria-label="切換深淺色主題">🌙</button>
-        <button type="button" class="icon-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsDrawer">⚙ 設定</button>
+        <button type="button" class="ghost-top-btn" id="themeBtn" aria-label="切換深淺色">🌙</button>
+        <button type="button" class="ghost-top-btn" id="settingsBtn" aria-expanded="false">設定</button>
       </div>
     </div>
   </header>
 
-  <!-- 即時狀態摘要列 -->
-  <div class="status-strip">
-    <div class="status-pill-bar">
-      <div class="status-tags" id="statusTags"></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="btn-link" id="quickTodayBtn" hidden>回到今天</button>
-        <button type="button" class="btn-link" id="quickPlanBtn">改目前方案／日期</button>
+  <div class="container">
+    <!-- 設定面板（平時隱藏，點右上角「設定」才展開） -->
+    <section id="settingsPanel" class="card" style="margin-bottom:12px" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="font-size:1rem">設定與紀錄</h2>
+        <button type="button" class="btn btn-sm" id="closeSettingsBtn">完成</button>
       </div>
-    </div>
-  </div>
 
-  <!-- 設定抽屜 -->
-  <section class="settings-panel" id="settingsDrawer" hidden aria-label="全局設定">
-    <div class="settings-card">
-      <div class="section-head">
-        <h2>卡片狀態與試算設定</h2>
-        <button type="button" class="btn btn-sm" id="closeSettingsBtn">收合完成</button>
-      </div>
-      <div class="settings-grid">
-        <div class="field-group">
-          <label for="currentPlanSelect">App 目前套用方案（同分時優先保留，省下切換次數）</label>
-          <select id="currentPlanSelect" class="input"></select>
-          <span class="small" id="currentPlanWarn"></span>
-        </div>
-        <div class="field-group">
-          <label for="dateInput">消費日期（2026/07/01 – 2027/12/31）</label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="date" id="dateInput" class="input" min="2026-07-01" max="2027-12-31">
-            <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:0.9rem;cursor:pointer">
-              <input type="checkbox" id="holidayCheck" style="width:18px;height:18px;accent-color:var(--red)">
-              <span>假日</span>
+      <div style="display:grid;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <label for="dateInput" class="muted">消費日期</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="date" id="dateInput" class="input" style="width:auto;height:36px" min="2026-07-01" max="2027-12-31">
+            <label style="display:flex;align-items:center;gap:4px;font-size:0.86rem;cursor:pointer">
+              <input type="checkbox" id="holidayCheck" style="accent-color:var(--red)"> 假日
             </label>
+            <button type="button" class="btn-text accent" id="todayBtn" hidden>回今天</button>
           </div>
-          <span class="small" id="holidayDesc"></span>
         </div>
-      </div>
+        <p class="small" id="holidayDesc"></p>
 
-      <div class="settings-grid" style="margin-top:12px">
-        <label class="check-row" for="lv2Check">
+        <label class="check-line" for="lv2Check">
           <input type="checkbox" id="lv2Check" checked>
           <span>
-            <b>已設定台新帳戶自動扣繳（LEVEL 2）</b>
-            <span class="small" style="display:block">未勾選時以 LEVEL 1 計算（各切換方案加碼最高封頂 1.3%，且不適用 LINE Pay 加碼券）</span>
+            <b style="font-size:0.9rem">已設定台新帳戶自動扣繳（LEVEL 2）</b>
+            <span class="small" style="display:block">未勾選時各方案最高封頂 1.3%</span>
           </span>
         </label>
-        <label class="check-row" for="lpCouponCheck">
+
+        <label class="check-line" for="lpCouponCheck">
           <input type="checkbox" id="lpCouponCheck">
           <span>
-            <b id="lpCouponTitle">當月 LINE Pay 加碼券</b>
+            <b style="font-size:0.9rem" id="lpCouponTitle">當月 LINE Pay 加碼券</b>
             <span class="small" id="lpCouponDesc" style="display:block"></span>
           </span>
         </label>
       </div>
 
-      <details class="acc" style="margin-top:12px">
-        <summary>我的自訂店家與分類覆寫</summary>
+      <details class="acc" style="margin-top:8px">
+        <summary>最近 7 天歸檔紀錄</summary>
+        <div class="acc-body" id="historyBox"></div>
+      </details>
+
+      <details class="acc">
+        <summary>我的自訂店家</summary>
         <div class="acc-body">
-          <p class="small">可預先新增常去的清單外店家，或修改推測店家的回饋類型（若實測某分店走聯卡小額無回饋，可設為「沒有回饋」）。</p>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px">
-            <input type="text" id="newStoreName" class="input" placeholder="輸入自訂店名" autocomplete="off">
-            <select id="newStoreCat" class="input"></select>
-            <button type="button" class="btn btn-outline-red" id="addCustomStoreBtn">新增</button>
+          <div style="display:grid;grid-template-columns:1fr 104px auto;gap:6px">
+            <input type="text" id="newStoreName" class="input" style="height:36px" placeholder="新增店名">
+            <select id="newStoreCat" class="input" style="height:36px"></select>
+            <button type="button" class="btn btn-sm" id="addCustomStoreBtn">新增</button>
           </div>
           <p class="small" id="customStoreMsg" hidden></p>
           <div id="customStoreList"></div>
@@ -114,243 +89,180 @@
       </details>
 
       <details class="acc">
-        <summary>資料備份匯出／匯入（純本機儲存）</summary>
+        <summary>版本資訊與備份</summary>
         <div class="acc-body">
-          <p class="small">所有消費紀錄與自訂店家僅保存在您的瀏覽器 <code>localStorage</code>，不會傳送至任何外部伺服器。</p>
+          <p class="small">目前版本：<b id="aboutVer">v2.2.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button type="button" class="btn btn-sm" id="exportBtn">⬇ 匯出 JSON 備份</button>
+            <button type="button" class="btn btn-sm" id="forceRefreshBtn">🔄 強制重抓最新版本</button>
+            <button type="button" class="btn btn-sm" id="exportBtn">匯出備份</button>
             <label class="btn btn-sm" style="cursor:pointer">
-              ⬆ 匯入 JSON 備份
-              <input type="file" id="importInput" accept="application/json" hidden>
+              匯入備份 <input type="file" id="importInput" accept="application/json" hidden>
             </label>
           </div>
         </div>
       </details>
-    </div>
-  </section>
+    </section>
 
-  <!-- 功能分頁列 -->
-  <nav class="nav-tabs" aria-label="主要功能">
-    <div class="tab-bar" role="tablist">
-      <button type="button" class="tab-btn" role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc">🧾 今日試算</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup">🔍 查店家</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-plans" aria-selected="false" aria-controls="panel-plans">📚 方案總覽 &amp; FAQ</button>
-    </div>
-  </nav>
+    <!-- 三格乾淨分頁 -->
+    <nav class="tab-bar" role="tablist" aria-label="功能切換">
+      <button type="button" class="tab-btn" role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc">今日試算</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup">查店家</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-plans" aria-selected="false" aria-controls="panel-plans">方案與說明</button>
+    </nav>
 
-  <p id="loadError" class="alert alert-warn" style="max-width:1180px;margin:16px auto" hidden></p>
+    <p id="loadError" class="notice-strip notice-warn" hidden></p>
 
-  <!-- 主工作區 -->
-  <div class="workspace has-sidebar" id="workspace">
-    <main>
-      <!-- 分頁 1：今日試算 -->
-      <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
-        <div class="card">
-          <div class="section-head" style="flex-wrap:wrap">
-            <h2>新增今日刷卡／行動支付消費</h2>
-            <div class="import-toolbar">
-              <button type="button" class="btn btn-sm btn-outline-red" id="openPasteModalBtn">📋 貼上通知／文字</button>
-              <label class="btn btn-sm btn-outline-red" style="cursor:pointer">
-                🖼 選截圖辨識
-                <input type="file" id="ocrImageInput" accept="image/*" hidden>
-              </label>
-              <button type="button" class="btn btn-sm" id="openShortcutGuideBtn">📱 iPhone 捷徑教學</button>
-            </div>
-          </div>
-
-          <!-- 智慧貼上與截圖辨識面板 -->
-          <div id="smartImportPanel" class="import-box" hidden>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <b>⚡ 免打字智慧批次匯入</b>
-              <div style="display:flex;gap:6px">
-                <button type="button" class="btn btn-sm" id="readClipboardBtn">📥 讀取剪貼簿</button>
-                <button type="button" class="btn btn-sm" id="closeImportPanelBtn">✕ 關閉</button>
-              </div>
-            </div>
-            <p class="small">可貼上<b>台新 LINE 刷卡通知</b>、<b>Richart 未出帳明細（iPhone 截圖長按拷貝原況文字）</b>、或隨手輸入 <code>全家 120 台新pay</code>（一行一筆）。亦會自動辨識 <code>連加*</code>（LINE Pay）、<code>優食台灣</code>（Uber Eats）等簽單名稱！</p>
-            <div id="ocrStatusMsg" class="alert alert-info" hidden></div>
-            <textarea id="importTextarea" class="input import-textarea" rows="5" placeholder="貼上刷卡通知或明細文字，例如：&#10;您尾號8899信用卡於12/25消費NT$120，特店：台新Pay-全家便利商店&#10;連加*50嵐 $65&#10;海底撈火鍋信義店 NT$1,580"></textarea>
-            <div id="importPreviewBox"></div>
-            <div style="display:flex;justify-content:flex-end;gap:8px">
-              <button type="button" class="btn btn-sm" id="clearImportTextBtn">清空文字</button>
-              <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn" disabled>＋ 匯入消費</button>
-            </div>
-          </div>
-
-          <!-- iPhone 捷徑自動化設定精靈 -->
-          <div id="shortcutGuidePanel" class="import-box" hidden>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <b>📱 iPhone 免打字捷徑設定（3 分鐘一次搞定）</b>
-              <button type="button" class="btn btn-sm" id="closeShortcutGuideBtn">✕ 關閉</button>
-            </div>
-
-            <div class="guide-step">
-              <b>做法 A：Apple Pay 感應刷完「全自動帶入」（推薦常刷 Apple Pay）</b>
-              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
-                <li>打開 iPhone 內建「<b>捷徑</b>」App → 點下方「<b>自動化</b>」→ 右上角「<b>＋</b>」。</li>
-                <li>選「<b>交易</b>（或錢包）」→ 勾選您的<b>台新 Richart 卡</b> → 改選「<b>立即執行</b>」→ 下一步 → 新增空白自動化動作。</li>
-                <li>加入動作「<b>打開網址</b>」，貼上下方專屬網址，並把 <code>商家名稱</code> 與 <code>金額數字</code> 位置點一下替換為捷徑的「<b>交易 → 商家</b>」與「<b>交易 → 金額（或名稱）</b>」變數即可！</li>
-              </ol>
-              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-                <code class="url-chip" id="applePayUrlSample"></code>
-                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="applepay">複製 Apple Pay 網址範本</button>
-              </div>
-            </div>
-
-            <div class="guide-step">
-              <b>做法 B：Richart／LINE 明細截圖「0.2 秒極速辨識」（連台新Pay、網購都通吃！）</b>
-              <ol style="padding-left:1.2rem;margin-top:6px;font-size:0.86rem;display:grid;gap:4px">
-                <li>在「<b>捷徑</b>」App 新增捷徑（命名為「匯入權益聰明切」），點上方資訊 <code>ⓘ</code> 開啟「<b>在分享表單中顯示</b>」（只勾影像）。</li>
-                <li>加入動作 1：「<b>從影像中擷取文字</b>」（使用 iPhone 原生離線中文辨識，超快超準）。</li>
-                <li>加入動作 2：「<b>URL 編碼</b>」（編碼「來自影像的文字」）。</li>
-                <li>加入動作 3：「<b>打開網址</b>」，貼上下方範本並把最後接上「<b>URL 編碼的文字</b>」變數。之後睡前在 Richart 明細<b>截一張圖 → 左下角分享 → 點此捷徑</b>就整頁匯入完成！</li>
-              </ol>
-              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-                <code class="url-chip" id="ocrUrlSample"></code>
-                <button type="button" class="btn btn-sm btn-outline-red" data-copy-url="ocr">複製截圖匯入網址範本</button>
-              </div>
-            </div>
-
-            <p class="small" style="color:var(--warn)">💡 <b>iOS 小提醒</b>：iPhone 的「Safari 瀏覽器」與「桌面主畫面 App」儲存空間是分開的。若使用捷徑「打開網址」自動累積整天消費，建議直接將 Safari 網頁加書籤查看；若偏好用「桌面主畫面 App」，可把捷徑最後一步改為「<b>拷貝至剪貼簿</b>」，打開桌面 App 點「<b>📋 貼上通知／文字 → 讀取剪貼簿</b>」即可一秒匯入！</p>
-          </div>
-
-          <div class="search-row">
-            <div class="search-wrap">
-              <input type="search" id="calcSearchInput" class="input" placeholder="輸入店家或別名（如：全家、家樂福、海底撈、星宇）" autocomplete="off" enterkeyhint="done" aria-label="搜尋店家加入今日消費">
-              <div id="calcSuggBox" class="sugg-box" hidden></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="calcAddBtn">＋ 加入</button>
-          </div>
-
-          <div style="margin-top:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <span class="muted">常用店家捷徑</span>
-              <div style="display:flex;gap:8px">
-                <button type="button" class="btn-link" id="resetFavBtn" hidden>恢復預設</button>
-                <button type="button" class="btn-link" id="editFavBtn">編輯</button>
-              </div>
-            </div>
-            <div class="chips" id="favChips"></div>
-          </div>
+    <!-- ==================== 分頁 1：今日試算 ==================== -->
+    <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+      <!-- 1. 置頂極簡答案卡 -->
+      <div class="verdict-hero" id="verdictHero">
+        <div class="context-bar">
+          <span id="contextDateText">今天</span>
+          <span>
+            App 目前：<select id="inlineCurrentPlan" class="inline-select" aria-label="目前套用方案"></select>
+          </span>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2>消費明細清單 <span class="muted" id="itemCountLabel"></span></h2>
-            <button type="button" class="btn-link" id="clearItemsBtn">全部清空</button>
-          </div>
-          <div id="calcNoticeBox"></div>
-          <div id="purchaseList"></div>
-        </div>
-      </section>
-
-      <!-- 分頁 2：查店家 -->
-      <section id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
-        <div class="card">
-          <div class="section-head">
-            <h2>結帳前秒查：怎麼刷、切哪個方案最划算？</h2>
-          </div>
-          <div class="search-wrap">
-            <input type="search" id="lookupSearchInput" class="input" placeholder="輸入店名、別名或通路（如：小七、麥當勞、Netflix、壽司郎、Uber）" autocomplete="off" aria-label="搜尋店家查詢最佳刷法">
-            <div id="lookupSuggBox" class="sugg-box" hidden></div>
-          </div>
-
-          <div style="margin-top:12px">
-            <span class="small" style="display:block;margin-bottom:6px">或直接點選清單外通用消費類型：</span>
-            <div class="chips" id="genericLookupChips">
-              <button type="button" class="chip" data-generic="一般餐廳（實體店）">🍽 國內一般餐廳</button>
-              <button type="button" class="chip" data-generic="其他手搖飲（未列名品牌）">🧋 未列名手搖飲／咖啡</button>
-              <button type="button" class="chip" data-generic="海外消費（外幣或海外商家）">✈️ 海外實體／外幣消費</button>
-              <button type="button" class="chip" data-generic="其他一般店家">🛍 國內其他一般店家</button>
-              <button type="button" class="chip" data-generic="保費（手動刷卡或線上投保）">🛡 保費（手動刷卡）</button>
-            </div>
-          </div>
+        <div class="hero-main">
+          <div class="hero-plan idle" id="verdictPlanName">尚未加入消費</div>
+          <div class="num hero-pts" id="verdictPtsText"></div>
         </div>
 
-        <div id="lookupResultBox"></div>
-      </section>
-
-      <!-- 分頁 3：方案總覽 & FAQ -->
-      <section id="panel-plans" role="tabpanel" aria-labelledby="tab-plans" hidden>
-        <div class="card">
-          <div class="section-head" style="flex-wrap:wrap">
-            <h2>台新 Richart 卡 7+1 權益方案完整通路一覽</h2>
-            <div class="chips" id="catalogSeasonSwitch">
-              <button type="button" class="chip" data-cseason="2026" aria-pressed="true">2026 版名單</button>
-              <button type="button" class="chip" data-cseason="2027" aria-pressed="false">2027 Q1（Chill刷 2.0）</button>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom:10px">每日限於 Richart Life App 轉換一次，當日 00:00–23:59 所有消費皆依最終方案計算（可消費完睡前再切）。</p>
-          <div id="planCatalogBox"></div>
+        <div class="hero-sub">
+          <span id="verdictAdviceText">輸入店家與金額，自動算 23:59 前切哪個最多點</span>
+          <button type="button" class="btn btn-sm" id="markSwitchedBtn" hidden>✓ 我已切好</button>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2>常見避坑指南（FAQ）</h2>
-          </div>
-          <details class="acc" open>
-            <summary>📲 如何加到 iPhone／Android 手機主畫面當獨立 App 離線使用？</summary>
-            <div class="acc-body">
-              <p><b>iPhone（Safari）</b>：點選瀏覽器底部的「<b>分享</b>」圖示（方框向上箭頭）→ 往下滑點選「<b>加入主畫面</b>」→ 點右上角「新增」。<br>
-              <b>Android（Chrome）</b>：點選右上角「<b>⋮</b>」選單 → 點選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。<br>
-              安裝後即可從手機桌面一鍵全螢幕開啟，即使在地下室餐廳或百貨美食街沒訊號也能離線查詢與試算！</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>1. 便利商店（7-11、全家、萊爾富、OK）與全聯怎麼刷才有回饋？</summary>
-            <div class="acc-body">
-              <p>四大超商與全聯／大全聯皆屬台新公告的「不回饋項目」。<b>唯一例外</b>是 <b>7-11 與全家使用「台新Pay」條碼付款</b>：切「Pay著刷」享 <b>3.8%</b>、切「天天刷」享 <b>3.3%</b>（實體卡、Apple Pay、LINE Pay 皆為 0 點）。萊爾富、OK、全聯、大全聯不論何種付款方式皆無回饋。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>2. 什麼是「聯卡中心小額支付名單」陷阱？為什麼麥當勞／八方雲集刷卡沒點數？</summary>
-            <div class="acc-body">
-              <p>台新官網明定「透過聯合信用卡處理中心（NCCC）小額支付平台之特約商店」不提供回饋（如麥當勞、肯德基、八方雲集、85度C、麻古茶坊等共 1.9 萬家門市）。本工具已內建完整 19,794 間分店名單自動預警；其中<b>麥當勞若改用台新Pay 掃描 TWQR 並切「Pay著刷」可拿 3.8%</b>！</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>3. LINE Pay 與街口支付可以搭配哪些方案？</summary>
-            <div class="acc-body">
-              <p><b>LINE Pay</b> 僅認列於 3 個方案：<b>Pay著刷（2.3%）</b>、<b>Chill刷（最高 10%）</b>、<b>假日刷（2%）</b>，以及天天刷的「LINE GO」例外；若在好饗刷餐廳、數趣刷網購或大筆刷百貨綁 LINE Pay 結帳，只剩一般消費 0.3%！每月另領 LINE Pay 加碼券可額外疊加（2026 年 +1.5% 上限 500 點；2027 Q1 +0.7% 上限 300 點）。<b>街口支付、全支付</b>等其他第三方錢包綁卡則一律僅享一般 0.3%。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>4. 2027 年 1–3 月「Chill刷 2.0」有哪些重大變動？</summary>
-            <div class="acc-body">
-              <p>2027/1/1–2027/3/31 期間：<b>新增 10%</b> 壽司郎、藏壽司、起家雞、bb.q CHICKEN、橋村炸雞、路易莎、一沐日、可不可熟成茶行、大茗、青山等；<b>新增 5%</b> 寵物公園、魚中魚、汪喵星球、怪獸部落、眠豆腐、HAY、瑪黑家居、UR LIVING 等；<b>移除名單</b>包含饗饗、NAGOMI、CAFE ACME、Apple 直營、Studio A、GoPro、淘寶、PUMA、HOKA、Salomon 等（本工具切換日期至 2027 年會自動套用新名單）。</p>
-            </div>
-          </details>
-          <details class="acc">
-            <summary>5. 台新 Point 點數是怎麼捨去的？為什麼有時候算出來不用切方案？</summary>
-            <div class="acc-body">
-              <p>台新 Point 採<b>「逐筆計算、小數點後無條件捨去」</b>（例如單筆 NT$65 × 3.3% = 2.145 → 實拿 2 點）。由於每天只能切換一次方案，若您 App 目前停留的方案與其他方案算出來的總點數相同，本工具會優先建議<b>「不用切」</b>，幫您保留當日切換額度以備臨時加刷！</p>
-            </div>
-          </details>
-        </div>
-      </section>
-    </main>
-
-    <!-- 右側常駐試算看板（桌機顯示於側欄，手機可點擊底部懸浮條展開跳至看板） -->
-    <aside id="verdictSidebar" aria-label="今日切換建議看板">
-      <div class="verdict-card">
-        <p class="verdict-eyebrow" id="verdictEyebrow">今日切換建議</p>
-        <div class="verdict-plan" id="verdictPlanName">—</div>
-        <div id="verdictTotalLine" class="muted"></div>
-        <div class="verdict-advice none" id="verdictAdviceBox"></div>
-        <h3 style="font-size:0.9rem;color:var(--tx2);margin-top:8px">各方案可得台新 Point 排行</h3>
-        <ol class="rank-list" id="verdictRankList"></ol>
-        <p class="small" id="verdictFootnote" style="margin-top:14px"></p>
+        <details class="rank-drawer" id="rankDrawer">
+          <summary><span>查看 8 方案點數排行</span><span>▾</span></summary>
+          <ol class="rank-list" id="verdictRankList"></ol>
+        </details>
       </div>
-    </aside>
-  </div>
 
-  <!-- 手機底部懸浮建議列 -->
-  <div class="mobile-float-bar" id="mobileFloatBar">
-    <div>
-      <small id="mobileBarEyebrow">今日建議</small>
-      <strong id="mobileBarMain">尚未輸入消費</strong>
-    </div>
-    <button type="button" class="btn btn-sm" id="mobileBarScrollBtn">看排行</button>
+      <!-- 2. 新增消費與免打字匯入 -->
+      <div class="card">
+        <div class="search-row">
+          <div class="search-wrap">
+            <input type="search" id="calcSearchInput" class="input" placeholder="輸入店家，例：全家、海底撈…" autocomplete="off" enterkeyhint="done">
+            <div id="calcSuggBox" class="sugg-box" hidden></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="calcAddBtn">加入</button>
+        </div>
+
+        <div class="quick-bar">
+          <span class="small">常用店家 <button type="button" class="btn-text" id="editFavBtn" style="padding:0 4px;font-size:0.78rem">編輯</button> <button type="button" class="btn-text accent" id="resetFavBtn" style="padding:0 4px;font-size:0.78rem" hidden>重設</button></span>
+          <button type="button" class="btn-text accent" id="toggleImportBtn">⚡ 免打字匯入</button>
+        </div>
+        <div class="chips" id="favChips"></div>
+
+        <!-- 免打字匯入抽屜（平時隱藏，點「⚡ 免打字匯入」才展開） -->
+        <div id="importDrawer" class="sub-panel" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="mini-tabs">
+              <button type="button" class="chip" data-imode="paste" aria-pressed="true">貼上文字</button>
+              <label class="chip" style="cursor:pointer">
+                選截圖辨識 <input type="file" id="ocrImageInput" accept="image/*" hidden>
+              </label>
+              <button type="button" class="chip" data-imode="shortcut" aria-pressed="false">iPhone 捷徑</button>
+            </div>
+            <button type="button" class="btn-text" id="closeImportBtn">收合</button>
+          </div>
+
+          <!-- 模式：貼上／OCR 預覽 -->
+          <div id="importPasteView" style="display:grid;gap:8px">
+            <div id="ocrStatusMsg" class="notice-strip notice-info" style="margin:0" hidden></div>
+            <textarea id="importTextarea" class="input import-textarea" placeholder="貼上台新 LINE 刷卡通知、截圖原況文字，或直接打：全家 120 台新pay"></textarea>
+            <div id="importPreviewBox"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button type="button" class="btn btn-sm" id="readClipboardBtn">讀取剪貼簿</button>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm" id="clearImportTextBtn">清空</button>
+                <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn" disabled>匯入</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模式：iPhone 捷徑極簡步驟 -->
+          <div id="importShortcutView" style="display:grid;gap:8px;font-size:0.84rem" hidden>
+            <div>
+              <b>A. Apple Pay 刷完自動記</b>
+              <p class="muted">捷徑 App → 自動化 →「交易」勾台新卡（立即執行）→「打開網址」填入：</p>
+              <code class="url-chip" id="applePayUrlSample"></code>
+              <button type="button" class="btn btn-sm" data-copy-url="applepay">複製網址範本</button>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:8px">
+              <b>B. Richart 明細截圖 0.2 秒匯入</b>
+              <p class="muted">新增捷徑（開啟分享表單）→「從影像中擷取文字」→「URL 編碼」→「打開網址」接在下方網址後：</p>
+              <code class="url-chip" id="ocrUrlSample"></code>
+              <button type="button" class="btn btn-sm" data-copy-url="ocr">複製截圖網址</button>
+            </div>
+            <p class="small">※ Safari 與桌面主畫面 App 資料獨立；若用桌面 App，捷徑最後一步改「拷貝至剪貼簿」再點「讀取剪貼簿」即可。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 極簡消費清單 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 style="font-size:0.98rem">今日明細 <span class="muted" id="itemCountLabel"></span></h2>
+          <button type="button" class="btn-text" id="clearItemsBtn">清空</button>
+        </div>
+        <div id="calcNoticeBox"></div>
+        <div id="purchaseList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：查店家 ==================== -->
+    <section id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+      <div class="card">
+        <div class="search-wrap">
+          <input type="search" id="lookupSearchInput" class="input" placeholder="輸入店名查刷法，例：小七、麥當勞、壽司郎…" autocomplete="off">
+          <div id="lookupSuggBox" class="sugg-box" hidden></div>
+        </div>
+        <div class="chips" id="genericLookupChips">
+          <button type="button" class="chip" data-generic="一般餐廳（實體店）">一般餐廳</button>
+          <button type="button" class="chip" data-generic="其他手搖飲（未列名品牌）">手搖飲／咖啡</button>
+          <button type="button" class="chip" data-generic="海外消費（外幣或海外商家）">海外消費</button>
+          <button type="button" class="chip" data-generic="其他一般店家">一般店家</button>
+          <button type="button" class="chip" data-generic="保費（手動刷卡或線上投保）">保費</button>
+        </div>
+      </div>
+      <div id="lookupResultBox" style="margin-top:12px"></div>
+    </section>
+
+    <!-- ==================== 分頁 3：方案與說明 ==================== -->
+    <section id="panel-plans" role="tabpanel" aria-labelledby="tab-plans" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h2 style="font-size:1rem">7+1 權益方案通路</h2>
+          <div class="chips" style="margin:0" id="catalogSeasonSwitch">
+            <button type="button" class="chip" data-cseason="2026" aria-pressed="true">2026</button>
+            <button type="button" class="chip" data-cseason="2027" aria-pressed="false">2027 Chill 2.0</button>
+          </div>
+        </div>
+        <div id="planCatalogBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;margin-bottom:6px">常見問題</h2>
+        <details class="acc">
+          <summary>如何加到 iPhone 主畫面當 App 用？</summary>
+          <div class="acc-body"><p>Safari 開啟本頁 → 點底部「分享」→「加入主畫面」，沒網路也能離線開啟。</p></div>
+        </details>
+        <details class="acc">
+          <summary>超商（7-11、全家）與全聯怎麼刷？</summary>
+          <div class="acc-body"><p>只有 <b>7-11、全家綁「台新Pay」</b>有回饋（Pay著刷 3.8%、天天刷 3.3%），刷卡或 LINE Pay 皆 0 點。萊爾富、OK、全聯一律 0 點。</p></div>
+        </details>
+        <details class="acc">
+          <summary>為什麼麥當勞、八方雲集刷卡 0 點？</summary>
+          <div class="acc-body"><p>走「聯卡中心小額支付平台」的店家不回饋（內建 19,794 間門市自動提醒）。麥當勞改用<b>台新Pay（TWQR）切 Pay著刷</b>可拿 3.8%。</p></div>
+        </details>
+        <details class="acc">
+          <summary>LINE Pay 適用哪些方案？</summary>
+          <div class="acc-body"><p>僅適用 <b>Pay著刷（2.3%）、Chill刷（最高 10%）、假日刷（2%）</b>與 LINE GO；網購或餐廳綁 LINE Pay 只剩 0.3%。</p></div>
+        </details>
+      </div>
+    </section>
   </div>
 
   <script src="js/engine.js"></script>

@@ -261,5 +261,27 @@ test('智慧文字解析：支援台新 LINE 欄位通知、單行推播、Richa
   assert.strictEqual(byMatch['7-11'].pay, 'tspay');
 });
 
+// 10. v2.2.0 新增邊界預警與海外支付排除測試
+test('小額捨去 0 點預警與最低 1 點門檻計算（3.8% 需滿 NT$27；超商台新Pay 單筆逾 NT$3,000 警示）', () => {
+  assert.strictEqual(E.minAmountForOnePoint(3.8), 27);
+  assert.strictEqual(E.minAmountForOnePoint(3.3), 31);
+
+  const c = mkCtx('2026-12-25');
+  const small = E.itemPoints(reg, { name: '全家', amt: 25, pay: 'tspay' }, 'pay', c);
+  assert.strictEqual(small.sure, 0);
+  assert.ok(small.warning && small.warning.includes('NT$27'));
+
+  const over = E.itemPoints(reg, { name: '7-11', amt: 3500, pay: 'tspay' }, 'pay', c);
+  assert.ok(over.warning && over.warning.includes('3,000'));
+});
+
+test('海外商家排除國內台新Pay／TWQR 誤判，僅認列台新Pay+（3.8%）與玩旅刷（3.3%）', () => {
+  const c = mkCtx('2026-12-25');
+  const lawson = E.getMerchant(reg, 'LAWSON（日本）', c.date);
+  assert.strictEqual(E.evaluate(reg, lawson, 'tspay', 'pay', c).sure.rate, 0.3);
+  assert.strictEqual(E.evaluate(reg, lawson, 'tspayplus', 'pay', c).sure.rate, 3.8);
+  assert.strictEqual(E.evaluate(reg, lawson, 'card', 'travel', c).sure.rate, 3.3);
+});
+
 console.log(`\n=== 測試結果：通過 ${pass} / ${pass + fail} 項 ===`);
 if (fail > 0) process.exit(1);

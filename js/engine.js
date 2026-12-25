@@ -84,6 +84,13 @@
     return Math.floor((a * permille(rate)) / 1000);
   }
 
+  // 計算特定回饋率下至少要刷多少錢才拿得到 1 點（例如 3.8% 需 NT$27、3.3% 需 NT$31、0.3% 需 NT$334）
+  function minAmountForOnePoint(rate) {
+    const pm = permille(rate);
+    if (pm <= 0) return null;
+    return Math.ceil(1000 / pm);
+  }
+
   function todayTaipei(now) {
     const parts = {};
     new Intl.DateTimeFormat('en-US', {
@@ -585,12 +592,12 @@
       }
     }
 
-    // 4. Pay著刷（依綁定支付工具認列）
+    // 4. Pay著刷（依綁定支付工具認列；國內台新Pay/TWQR不適用海外商家）
     if (activePlan === 'pay') {
       const payAddedSince = reg.R.payAdded && reg.R.payAdded[pay];
       const payReady = !payAddedSince || ctx.date >= payAddedSince;
       if (payReady) {
-        if (pay === 'tspay' || pay === 'twqr') {
+        if ((pay === 'tspay' || pay === 'twqr') && !m.overseas) {
           candidates.push({
             rate: lv(RATES.payTaishin),
             sure: true,
@@ -658,14 +665,29 @@
     const lpBonus = couponBonusPoints(reg, m, item.pay, item.amt, ctx);
     const baseSurePts = points(item.amt, ev.sure.rate);
     const baseOptPts = points(item.amt, ev.opt.rate);
+    const amt = Math.max(0, Math.floor(Number(item.amt) || 0));
+    const totalPts = baseSurePts + lpBonus;
+
+    // 貼心邊界預警：小額捨去 0 點提醒、超商台新Pay單筆 3,000 上限提醒
+    let warning = null;
+    if (m.group === 'cvs' && item.pay === 'tspay' && amt > 3000) {
+      warning = '台新Pay 於便利商店單筆交易上限為 NT$3,000';
+    } else if (amt > 0 && totalPts === 0 && ev.sure.rate > 0) {
+      const minAmt = minAmountForOnePoint(ev.sure.rate);
+      if (minAmt) {
+        warning = `金額過低（${fmtRate(ev.sure.rate)} 需滿 NT$${minAmt} 才拿得到 1 點，小數點無條件捨去）`;
+      }
+    }
+
     return {
       merchant: m,
       ev,
       baseSurePts,
       lpBonus,
-      sure: baseSurePts + lpBonus,
+      sure: totalPts,
       opt: baseOptPts + lpBonus,
-      exactCashback: (Math.max(0, Number(item.amt) || 0) * ev.sure.rate) / 100,
+      exactCashback: (amt * ev.sure.rate) / 100,
+      warning,
     };
   }
 
@@ -1186,6 +1208,7 @@
     fmtRateNum,
     permille,
     points,
+    minAmountForOnePoint,
     todayTaipei,
     weekday,
     holidayInfo,

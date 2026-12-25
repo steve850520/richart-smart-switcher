@@ -1,8 +1,12 @@
-/* Richart 權益聰明切 Pro — Service Worker（支援完整離線查詢與試算） */
-const CACHE_NAME = 'richart-pro-v1.1.0';
+/* Richart 權益聰明切 Pro — Service Worker v2.2.0
+ * 策略：所有 HTML / JS / CSS / JSON 一律採用 Network-First（有網路永遠優先抓最新版，沒網路才退回離線快取），
+ * 字型與圖示採用 Cache-First，徹底解決 iPhone Safari / 主畫面 App 卡在舊版快取的問題。
+ */
+const CACHE_NAME = 'richart-pro-v2.2.0';
 const ASSETS = [
   './',
   './index.html',
+  './version.json',
   './manifest.webmanifest',
   './assets/css/style.css',
   './js/engine.js',
@@ -32,37 +36,39 @@ self.addEventListener('activate', event => {
   );
 });
 
-// JSON 資料優先嘗試網路更新（Network-First），其餘靜態資源快取優先（Stale-While-Revalidate）
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith('.json')) {
+  // 字型與圖示不常變動：快取優先
+  if (/\.(woff2?|png|ico|svg)$/i.test(url.pathname)) {
     event.respondWith(
-      fetch(event.request)
-        .then(res => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const network = fetch(event.request).then(res => {
+      caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
         if (res.ok) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
         }
         return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+      }))
+    );
+    return;
+  }
+
+  // HTML、JS、CSS、JSON：一律網路優先（確保每次重整都是最新版），斷網時自動使用快取
+  event.respondWith(
+    fetch(event.request, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
