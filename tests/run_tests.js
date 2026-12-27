@@ -283,5 +283,48 @@ test('海外商家排除國內台新Pay／TWQR 誤判，僅認列台新Pay+（3.
   assert.strictEqual(E.evaluate(reg, lawson, 'card', 'travel', c).sure.rate, 3.3);
 });
 
+// 11. v2.3.0 與 Google 自動記帳本 (expense-app) 交易篩選、支付對應與多來源交叉核對測試
+test('記帳本雲端彙整：自動篩選當日台新卡消費、排除現金／轉帳／他行卡、保留多來源交叉核對狀態與支付微調', () => {
+  const ledgerCards = [
+    { id: 'c_richart', name: '台新 Richart 卡', last4: '8899' },
+    { id: 'c_ubear', name: '玉山 Ubear', last4: '1122' },
+  ];
+  const ledgerTxs = [
+    // 1. Apple Pay 捷徑 + Gmail 已交叉核對合併的消費
+    { id: 'tx1', occurredAt: '2026-12-27T04:30:00.000Z', amount: 1580, merchant: '海底撈火鍋', paymentMethod: 'credit_card', cardLast4: '8899', sources: ['notification', 'gmail'], invoiceNo: 'AB12345678', txType: 'expense', countsAsExpense: true },
+    // 2. LINE Pay 消費（尚未收到發票，單一來源）
+    { id: 'tx2', occurredAt: '2026-12-27T06:10:00.000Z', amount: 65, merchant: '50嵐', paymentMethod: 'line_pay', sources: ['notification'], txType: 'expense', countsAsExpense: true },
+    // 3. 超商刷卡（使用者在聰明切將支付微調為 tspay，重新同步時不可被覆蓋）
+    { id: 'tx3', occurredAt: '2026-12-27T01:00:00.000Z', amount: 120, merchant: '全家便利商店', paymentMethod: 'credit_card', cardLast4: '8899', sources: ['gmail'], txType: 'expense', countsAsExpense: true },
+    // 4. 應排除：現金消費
+    { id: 'tx4', occurredAt: '2026-12-27T05:00:00.000Z', amount: 85, merchant: '雞排', paymentMethod: 'cash', txType: 'expense', countsAsExpense: true },
+    // 5. 應排除：刷他行玉山卡
+    { id: 'tx5', occurredAt: '2026-12-27T07:00:00.000Z', amount: 500, merchant: 'momo', paymentMethod: 'credit_card', cardId: 'c_ubear', cardLast4: '1122', txType: 'expense', countsAsExpense: true },
+    // 6. 應排除：繳卡費（非支出）
+    { id: 'tx6', occurredAt: '2026-12-27T08:00:00.000Z', amount: 12000, merchant: '信用卡自動扣繳', paymentMethod: 'bank_transfer', txType: 'fund', countsAsExpense: false },
+    // 7. 應排除：前一天（12/26）的消費
+    { id: 'tx7', occurredAt: '2026-12-26T04:00:00.000Z', amount: 300, merchant: '蝦皮', paymentMethod: 'credit_card', cardLast4: '8899', txType: 'expense', countsAsExpense: true },
+  ];
+
+  const mapped = E.filterAndMapLedgerTransactions(reg, ledgerTxs, {
+    dateStr: '2026-12-27',
+    ledgerCards,
+    last4Filter: '8899',
+    payOverrides: { tx3: 'tspay' },
+  });
+
+  assert.strictEqual(mapped.length, 3);
+  assert.strictEqual(mapped[0].name, '海底撈');
+  assert.strictEqual(mapped[0].crossChecked, true);
+  assert.strictEqual(mapped[0].invoiceNo, 'AB12345678');
+
+  assert.strictEqual(mapped[1].name, '50嵐');
+  assert.strictEqual(mapped[1].pay, 'linepay');
+  assert.strictEqual(mapped[1].crossChecked, false);
+
+  assert.strictEqual(mapped[2].name, '全家');
+  assert.strictEqual(mapped[2].pay, 'tspay'); // 保留使用者微調的台新Pay
+});
+
 console.log(`\n=== 測試結果：通過 ${pass} / ${pass + fail} 項 ===`);
 if (fail > 0) process.exit(1);

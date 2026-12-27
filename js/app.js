@@ -1,9 +1,12 @@
-/* Richart 聰明切 v2.2.0 — 極簡化前端互動層（完整保留所有計算、免打字匯入、跨日歸檔與版本檢查功能） */
+/* Richart 聰明切 v2.3.0 — 極簡化前端互動層 + Google 自動記帳本 (expense-app) 雙向同步與交叉核對 */
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.3.0';
   const STORAGE_KEY = 'richart-smart-pro-v1';
+  // 與同網域 steve850520.github.io/expense-app 共用相同的 localStorage 金鑰，在 Safari 下甚至免重貼即可自動接通！
+  const SHARED_ENDPOINT_KEY = 'expense.endpoint';
+  const SHARED_TOKEN_KEY = 'expense.token';
   const DEFAULT_FAVS = ['7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越', '蝦皮', 'momo', 'Uber Eats'];
 
   const E = window.RichartEngine;
@@ -20,6 +23,9 @@
   let pendingParsedTxs = [];
   let tesseractPromise = null;
   let remoteNewVersion = null;
+  let cachedLedgerTxs = null;
+  let cachedLedgerCards = [];
+  let syncingNow = false;
 
   const state = loadState();
 
@@ -36,6 +42,9 @@
       lpMonths: {},
       favs: [...DEFAULT_FAVS],
       custom: {},
+      payOverrides: {}, // ledgerId -> 使用者在聰明切裡微調的付款方式（例如把超商改標為 tspay）
+      ledgerLast4: '',
+      pushToLedger: true,
       history: [],
       example: true,
       items: [
@@ -51,6 +60,31 @@
     if (d < '2026-07-01') return '2026-07-01';
     if (d > '2027-12-31') return '2027-12-31';
     return d;
+  }
+
+  function getLedgerCreds() {
+    try {
+      return {
+        endpoint: (localStorage.getItem(SHARED_ENDPOINT_KEY) || '').trim(),
+        token: (localStorage.getItem(SHARED_TOKEN_KEY) || '').trim(),
+      };
+    } catch (e) {
+      return { endpoint: '', token: '' };
+    }
+  }
+
+  function setLedgerCreds(endpoint, token) {
+    try {
+      if (endpoint) localStorage.setItem(SHARED_ENDPOINT_KEY, endpoint.trim());
+      else localStorage.removeItem(SHARED_ENDPOINT_KEY);
+      if (token) localStorage.setItem(SHARED_TOKEN_KEY, token.trim());
+      else localStorage.removeItem(SHARED_TOKEN_KEY);
+    } catch (e) {}
+  }
+
+  function hasLedgerConnected() {
+    const c = getLedgerCreds();
+    return Boolean(c.endpoint && c.token);
   }
 
   function loadState() {
@@ -72,7 +106,10 @@
         lpMonths: s.lpMonths && typeof s.lpMonths === 'object' ? s.lpMonths : {},
         favs: Array.isArray(s.favs) ? s.favs : [...DEFAULT_FAVS],
         custom: s.custom && typeof s.custom === 'object' ? s.custom : {},
-        history: Array.isArray(s.history) ? s.history.slice(0, 7) : [],
+        payOverrides: s.payOverrides && typeof s.payOverrides === 'object' ? s.payOverrides : {},
+        ledgerLast4: typeof s.ledgerLast4 === 'string' ? s.ledgerLast4 : '',
+        pushToLedger: s.pushToLedger !== false,
+        history: Array.isArray(s.history) ? s.history.slice(0, 14) : [],
         example: !!s.example,
         items: Array.isArray(s.items)
           ? s.items.map((it, idx) => ({
@@ -80,6 +117,10 @@
               name: String(it.name || '其他一般店家'),
               amt: Math.min(999999, Math.max(0, Math.floor(Number(it.amt) || 0))),
               pay: E.PAY_MAP[it.pay] ? it.pay : 'card',
+              ledgerId: it.ledgerId || null,
+              sourceText: it.sourceText || '',
+              crossChecked: !!it.crossChecked,
+              invoiceNo: it.invoiceNo || '',
             }))
           : def.items,
       };
@@ -90,6 +131,7 @@
 
   function saveState() {
     try {
+      // 不把敏感 token 存進匯出用的 state，token 獨立存在 SHARED_TOKEN_KEY
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
@@ -117,12 +159,180 @@
     };
   }
 
+  // ---- 與 Google Apps Script (expense-app 後端) API 通訊 ----
+  async function callLedgerApi(action, payload = {}) {
+    const { endpoint, token } = getLedgerCreds();
+    if (!endpoint || !token) throw new Error('尚未設定 Apps Script 網址與 Token');
+    const nonce = (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({
+        token,
+        action,
+        timestamp: Date.now(),
+        nonce,
+      }, payload)),
+    });
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error((data && data.error) || 'Google 記帳本回應失敗');
+    return data;
+  }
+
+  function setLedgerStatus(msg, isErr = false) {
+    const el = $('ledgerStatusMsg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.style.color = isErr ? 'var(--red-tx)' : 'var(--green)';
+  }
+
+  function updateCloudBtnLabel(label) {
+    const btn = $('cloudSyncBtn');
+    if (!btn) return;
+    if (label) {
+      btn.textContent = label;
+      return;
+    }
+    btn.textContent = hasLedgerConnected() ? '☁ 同步' : '☁ 連帳本';
+  }
+
+  // 將快取的雲端帳本交易套用到目前檢視的日期
+  function applyCachedLedgerToCurrentDate() {
+    if (!cachedLedgerTxs) return 0;
+    const mapped = E.filterAndMapLedgerTransactions(REG, cachedLedgerTxs, {
+      dateStr: state.date,
+      ledgerCards: cachedLedgerCards,
+      last4Filter: state.ledgerLast4,
+      customMap: state.custom,
+      payOverrides: state.payOverrides,
+    });
+
+    // 若已連上記帳本，自動清掉初始範例資料
+    if (state.example) {
+      state.items = [];
+      state.example = false;
+      openItemIds.clear();
+    }
+
+    // 保留使用者在今天本機新增但尚未同步的項目（若店名與金額相同則自動合併歸戶至 ledgerId，避免重複）
+    const localNonLedger = (state.itemsDate === state.date ? state.items : []).filter(it => !it.ledgerId);
+    const mergedItems = [];
+    const usedLocalIdx = new Set();
+
+    let seq = 1;
+    for (const cloudTx of mapped) {
+      if (!cloudTx.isKnown && !REG.byName.has(cloudTx.name) && !state.custom[cloudTx.name]) {
+        state.custom[cloudTx.name] = { cat: 'general', needsCat: true };
+      }
+      const matchIdx = localNonLedger.findIndex((loc, idx) =>
+        !usedLocalIdx.has(idx) && loc.amt === cloudTx.amt && E.normalize(loc.name) === E.normalize(cloudTx.name)
+      );
+      if (matchIdx >= 0) usedLocalIdx.add(matchIdx);
+
+      const existingRow = state.items.find(x => x.ledgerId === cloudTx.ledgerId);
+      mergedItems.push({
+        id: existingRow ? existingRow.id : (Date.now() + (seq++)),
+        name: cloudTx.name,
+        amt: cloudTx.amt,
+        pay: cloudTx.pay,
+        ledgerId: cloudTx.ledgerId,
+        sourceText: cloudTx.sourceText,
+        crossChecked: cloudTx.crossChecked,
+        invoiceNo: cloudTx.invoiceNo,
+      });
+    }
+
+    localNonLedger.forEach((loc, idx) => {
+      if (!usedLocalIdx.has(idx)) mergedItems.push(loc);
+    });
+
+    state.items = mergedItems;
+    state.itemsDate = state.date;
+    return mapped.length;
+  }
+
+  async function syncWithLedger({ scanGmail = false, silent = false } = {}) {
+    if (!hasLedgerConnected()) {
+      if (!silent) {
+        $('settingsPanel').hidden = false;
+        $('ledgerAcc').open = true;
+        $('ledgerUrlInput').focus();
+      }
+      return;
+    }
+    if (syncingNow) return;
+    syncingNow = true;
+    updateCloudBtnLabel(scanGmail ? '掃信中…' : '同步中…');
+    if (!silent) setLedgerStatus(scanGmail ? '正在掃描最新 Gmail／發票並交叉核對…' : '正在讀取 Google 記帳本…');
+
+    try {
+      if (scanGmail) {
+        const sRes = await callLedgerApi('sync', { days: 2, includeList: true });
+        if (sRes.settings && Array.isArray(sRes.settings.cards)) cachedLedgerCards = sRes.settings.cards;
+        if (Array.isArray(sRes.transactions)) {
+          cachedLedgerTxs = sRes.transactions;
+        } else {
+          const listRes = await callLedgerApi('list', { includeSettings: true });
+          cachedLedgerTxs = listRes.transactions || [];
+          if (listRes.settings && Array.isArray(listRes.settings.cards)) cachedLedgerCards = listRes.settings.cards;
+        }
+      } else {
+        const listRes = await callLedgerApi('list', { includeSettings: true });
+        cachedLedgerTxs = listRes.transactions || [];
+        if (listRes.settings && Array.isArray(listRes.settings.cards)) cachedLedgerCards = listRes.settings.cards;
+      }
+
+      const count = applyCachedLedgerToCurrentDate();
+      const crossCount = state.items.filter(i => i.crossChecked).length;
+      const msg = `✓ 已同步 Google 記帳本：${state.date.slice(5)} 共 ${count} 筆刷卡${crossCount ? `（${crossCount} 筆已完成多來源交叉核對）` : ''}`;
+      setLedgerStatus(msg, false);
+      if (!silent) importBannerText = msg;
+      renderAll();
+    } catch (err) {
+      setLedgerStatus(`同步失敗：${err.message}`, true);
+      if (!silent) alert(`Google 記帳本同步失敗：${err.message}`);
+    } finally {
+      syncingNow = false;
+      updateCloudBtnLabel();
+    }
+  }
+
+  // 當使用者在聰明切手動新增或貼上消費時，背景送回 Google 記帳本走 ingest 交叉核對去重
+  async function pushTxToLedgerInBackground(item) {
+    if (!hasLedgerConnected() || !state.pushToLedger || !(item.amt > 0) || item.pushedToLedger) return;
+    item.pushedToLedger = true;
+    const payWord = item.pay === 'linepay' ? 'LINE Pay'
+      : item.pay === 'tspay' ? '台新Pay 信用卡'
+      : item.pay === 'twqr' ? 'TWQR 信用卡'
+      : '信用卡';
+    const l4 = state.ledgerLast4.trim().match(/^\d{4}/);
+    const l4Text = l4 ? ` 卡號末四碼${l4[0]}` : '';
+    try {
+      const res = await callLedgerApi('ingest', {
+        source: 'notification',
+        merchant: item.name,
+        occurredAt: state.date,
+        text: `${payWord} 於 ${item.name} 消費金額 NT$${item.amt}${l4Text}`,
+      });
+      const first = res && Array.isArray(res.results) && res.results[0];
+      if (first && first.transaction && first.transaction.id) {
+        item.ledgerId = String(first.transaction.id);
+        const srcs = first.transaction.sources || ['notification'];
+        item.crossChecked = srcs.length >= 2;
+        item.sourceText = srcs.length >= 2 ? '已與帳本交叉合併' : '已寫入記帳本';
+        renderPurchases();
+        saveState();
+      }
+    } catch (e) {
+      item.pushedToLedger = false;
+    }
+  }
+
   async function init() {
     applyTheme();
     $('verBtn').textContent = `v${APP_VERSION}`;
     $('aboutVer').textContent = `v${APP_VERSION}`;
 
-    // 若網址帶有強制更新後綴，順便清理網址列
     if (location.search.includes('_upd=')) {
       const p = new URLSearchParams(location.search);
       p.delete('_upd');
@@ -152,7 +362,6 @@
       return;
     }
 
-    // 品牌更名自動遷移
     for (const [oldN, newN] of Object.entries(REG.R.renamed || {})) {
       state.items.forEach(i => { if (i.name === oldN) i.name = newN; });
       state.favs = [...new Set(state.favs.map(n => (n === oldN ? newN : n)))];
@@ -172,12 +381,24 @@
       .map(c => `<option value="${esc(c.id)}">${esc(c.short)}</option>`)
       .join('');
 
+    const creds = getLedgerCreds();
+    $('ledgerUrlInput').value = creds.endpoint;
+    $('ledgerTokenInput').value = creds.token;
+    $('ledgerLast4Input').value = state.ledgerLast4;
+    $('pushBackCheck').checked = state.pushToLedger;
+    if (hasLedgerConnected()) $('ledgerAcc').open = false; // 已連線時預設收起保持設定頁清爽
+    updateCloudBtnLabel();
+
     bindEvents();
     initShortcutGuideUrls();
     consumeUrlImports();
     renderAll();
 
-    // 背景載入聯卡小額名單
+    // 若已連結 Google 記帳本，開啟時自動拉取最新帳本消費！
+    if (hasLedgerConnected()) {
+      syncWithLedger({ scanGmail: false, silent: true });
+    }
+
     if (inline && inline.nccc) {
       NCCC = E.prepareNccc(inline.nccc);
       renderPurchases();
@@ -194,14 +415,12 @@
         .catch(() => {});
     }
 
-    // 註冊 Service Worker 並背景靜默檢查是否有新版本
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
       checkVersionSilent();
     }
   }
 
-  // ---- 版本檢查與強制清除快取更新 ----
   async function checkVersionSilent() {
     try {
       const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -217,8 +436,7 @@
   }
 
   async function forceUpdateApp() {
-    const btn = $('verBtn');
-    btn.textContent = '更新中…';
+    $('verBtn').textContent = '更新中…';
     try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
@@ -233,10 +451,7 @@
   }
 
   async function handleVersionClick() {
-    if (remoteNewVersion) {
-      await forceUpdateApp();
-      return;
-    }
+    if (remoteNewVersion) { await forceUpdateApp(); return; }
     const btn = $('verBtn');
     btn.textContent = '檢查中…';
     try {
@@ -245,7 +460,7 @@
       const info = await res.json();
       if (info && info.appVersion && info.appVersion !== APP_VERSION) {
         remoteNewVersion = info.appVersion;
-        if (confirm(`發現新版本 v${info.appVersion}（目前為 v${APP_VERSION}），是否立即更新？`)) {
+        if (confirm(`發現新版本 v${info.appVersion}，是否立即更新？`)) {
           await forceUpdateApp();
           return;
         }
@@ -261,7 +476,6 @@
     }
   }
 
-  // ---- 跨日自動歸檔 ----
   function archivePreviousDay() {
     if (!state.items.length) return;
     const prevDate = state.itemsDate || state.date;
@@ -275,7 +489,7 @@
       totalAmt: state.items.reduce((s, i) => s + (i.amt || 0), 0),
       items: state.items.map(i => ({ name: i.name, amt: i.amt, pay: i.pay })),
     };
-    state.history = [entry, ...state.history.filter(h => h.date !== prevDate)].slice(0, 7);
+    state.history = [entry, ...state.history.filter(h => h.date !== prevDate)].slice(0, 14);
     if (prevCalc.best && prevCalc.best.sure > 0 && E.planOpen(REG, bestPlan.id, state.date)) {
       state.currentPlan = bestPlan.id;
     }
@@ -283,12 +497,72 @@
     state.itemsDate = state.date;
     state.example = false;
     openItemIds.clear();
+    if (cachedLedgerTxs) applyCachedLedgerToCurrentDate();
     renderAll();
   }
 
   function bindEvents() {
     $('verBtn').addEventListener('click', handleVersionClick);
     $('forceRefreshBtn').addEventListener('click', forceUpdateApp);
+    $('cloudSyncBtn').addEventListener('click', () => syncWithLedger({ scanGmail: false, silent: false }));
+
+    $('saveLedgerBtn').addEventListener('click', () => {
+      const url = $('ledgerUrlInput').value.trim();
+      const tok = $('ledgerTokenInput').value.trim();
+      if (!url || !tok) {
+        setLedgerStatus('請填入完整的 Apps Script /exec 網址與 Token', true);
+        return;
+      }
+      setLedgerCreds(url, tok);
+      state.ledgerLast4 = $('ledgerLast4Input').value.trim();
+      state.pushToLedger = $('pushBackCheck').checked;
+      saveState();
+      updateCloudBtnLabel();
+      syncWithLedger({ scanGmail: false, silent: false });
+    });
+
+    $('scanGmailBtn').addEventListener('click', () => {
+      const url = $('ledgerUrlInput').value.trim();
+      const tok = $('ledgerTokenInput').value.trim();
+      if (url && tok) setLedgerCreds(url, tok);
+      state.ledgerLast4 = $('ledgerLast4Input').value.trim();
+      state.pushToLedger = $('pushBackCheck').checked;
+      saveState();
+      syncWithLedger({ scanGmail: true, silent: false });
+    });
+
+    $('unlinkLedgerBtn').addEventListener('click', () => {
+      setLedgerCreds('', '');
+      $('ledgerUrlInput').value = '';
+      $('ledgerTokenInput').value = '';
+      cachedLedgerTxs = null;
+      updateCloudBtnLabel();
+      setLedgerStatus('已中斷 Google 記帳本連線（保留本機資料）', false);
+    });
+
+    $('pushBackCheck').addEventListener('change', e => {
+      state.pushToLedger = e.target.checked;
+      saveState();
+    });
+
+    $('copyExecUrlBtn').addEventListener('click', async () => {
+      const { endpoint } = getLedgerCreds();
+      if (!endpoint) {
+        alert('請先在右上角「設定 → 連結 Google 自動記帳本」貼上並儲存您的 /exec 網址！');
+        $('settingsPanel').hidden = false;
+        $('ledgerAcc').open = true;
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(endpoint);
+        const btn = $('copyExecUrlBtn');
+        const orig = btn.textContent;
+        btn.textContent = '✓ 已複製 /exec 網址';
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      } catch (e) {
+        prompt('請複製您的 Apps Script 網址：', endpoint);
+      }
+    });
 
     $('themeBtn').addEventListener('click', () => {
       const curDark = document.documentElement.dataset.theme === 'dark';
@@ -326,6 +600,10 @@
       state.dateManual = state.date !== clampDate(E.todayTaipei());
       state.holidayOverride = null;
       catalogYear = state.date.startsWith('2027') ? '2027' : '2026';
+      if (cachedLedgerTxs) {
+        state.items = [];
+        applyCachedLedgerToCurrentDate();
+      }
       renderAll();
     });
 
@@ -333,6 +611,10 @@
       state.date = clampDate(E.todayTaipei());
       state.dateManual = false;
       state.holidayOverride = null;
+      if (cachedLedgerTxs) {
+        state.items = [];
+        applyCachedLedgerToCurrentDate();
+      }
       renderAll();
     });
 
@@ -352,12 +634,10 @@
       renderAll();
     });
 
-    // 歷史紀錄還原／刪除
     $('historyBox').addEventListener('click', e => {
       const restoreBtn = e.target.closest('button[data-hrestore]');
       if (restoreBtn) {
-        const d = restoreBtn.dataset.hrestore;
-        const found = state.history.find(h => h.date === d);
+        const found = state.history.find(h => h.date === restoreBtn.dataset.hrestore);
         if (!found) return;
         state.date = clampDate(found.date);
         state.dateManual = state.date !== clampDate(E.todayTaipei());
@@ -375,7 +655,6 @@
       }
     });
 
-    // 自訂店家
     $('addCustomStoreBtn').addEventListener('click', () => {
       const name = $('newStoreName').value.trim();
       const msg = $('customStoreMsg');
@@ -405,7 +684,6 @@
       renderAll();
     });
 
-    // 備份匯出／匯入
     $('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -433,12 +711,10 @@
       reader.readAsText(file);
     });
 
-    // 主分頁切換
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.id));
     });
 
-    // 店家搜尋自動完成
     setupAutocomplete($('calcSearchInput'), $('calcSuggBox'), {
       allowCreate: true,
       onPick(name) {
@@ -492,7 +768,6 @@
       }
     });
 
-    // 常用店家
     $('editFavBtn').addEventListener('click', () => {
       editingFavs = !editingFavs;
       renderFavs();
@@ -513,7 +788,6 @@
       }
     });
 
-    // 免打字匯入抽屜
     $('toggleImportBtn').addEventListener('click', () => {
       const d = $('importDrawer');
       d.hidden = !d.hidden;
@@ -533,10 +807,7 @@
       }
       const copyBtn = e.target.closest('button[data-copy-url]');
       if (copyBtn) {
-        const base = getBaseAppUrl();
-        const url = copyBtn.dataset.copyUrl === 'applepay'
-          ? `${base}?shop=商家&amt=金額&pay=card`
-          : `${base}?text=`;
+        const url = `${getBaseAppUrl()}?text=`;
         try {
           await navigator.clipboard.writeText(url);
           const orig = copyBtn.textContent;
@@ -614,7 +885,6 @@
       }
     });
 
-    // 清單通知列與明細操作
     $('clearItemsBtn').addEventListener('click', () => {
       state.items = [];
       state.example = false;
@@ -653,9 +923,16 @@
       if (e.target.dataset.role === 'amt') e.target.value = e.target.value.replace(/\D/g, '');
     });
     $('purchaseList').addEventListener('focusout', e => {
-      if (e.target.dataset.role === 'amt' && e.target.value) {
-        const n = Number(e.target.value.replace(/\D/g, ''));
-        e.target.value = n ? n.toLocaleString('en-US') : '';
+      if (e.target.dataset.role === 'amt') {
+        if (e.target.value) {
+          const n = Number(e.target.value.replace(/\D/g, ''));
+          e.target.value = n ? n.toLocaleString('en-US') : '';
+        }
+        const id = Number(e.target.closest('.item-row').dataset.id);
+        const item = state.items.find(x => x.id === id);
+        if (item && !item.ledgerId && item.amt > 0) {
+          pushTxToLedgerInBackground(item);
+        }
       }
     });
     $('purchaseList').addEventListener('change', e => {
@@ -664,6 +941,7 @@
       const item = state.items.find(x => x.id === id);
       if (!item) return;
       item.pay = e.target.value;
+      if (item.ledgerId) state.payOverrides[item.ledgerId] = item.pay;
       state.example = false;
       state.itemsDate = state.date;
       renderAll();
@@ -679,6 +957,7 @@
       const swBtn = e.target.closest('button[data-switch-pay]');
       if (swBtn) {
         item.pay = swBtn.dataset.switchPay;
+        if (item.ledgerId) state.payOverrides[item.ledgerId] = item.pay;
         state.example = false;
         renderAll();
         return;
@@ -715,12 +994,15 @@
       renderPlanCatalog();
     });
 
-    // 午夜過後回到畫面時自動推進今天日期
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden || state.dateManual) return;
+      if (document.hidden) return;
       const nowToday = clampDate(E.todayTaipei());
-      if (nowToday !== state.date) {
+      if (!state.dateManual && nowToday !== state.date) {
         state.date = nowToday;
+      }
+      if (hasLedgerConnected()) {
+        syncWithLedger({ scanGmail: false, silent: true });
+      } else {
         renderAll();
       }
     });
@@ -830,9 +1112,7 @@
   }
 
   function initShortcutGuideUrls() {
-    const base = getBaseAppUrl();
-    $('applePayUrlSample').textContent = `${base}?shop=商家&amt=金額&pay=card`;
-    $('ocrUrlSample').textContent = `${base}?text=`;
+    $('ocrUrlSample').textContent = `${getBaseAppUrl()}?text=`;
   }
 
   function loadTesseract() {
@@ -885,17 +1165,22 @@
     }
     state.itemsDate = state.date;
     const baseId = Date.now();
+    const addedItems = [];
     txList.forEach((tx, idx) => {
       if (!tx.isKnown && !REG.byName.has(tx.name) && !state.custom[tx.name]) {
         state.custom[tx.name] = { cat: 'general', needsCat: true };
       }
       const id = baseId + idx;
-      state.items.push({ id, name: tx.name, amt: tx.amt, pay: E.PAY_MAP[tx.pay] ? tx.pay : 'card' });
+      const newItem = { id, name: tx.name, amt: tx.amt, pay: E.PAY_MAP[tx.pay] ? tx.pay : 'card' };
+      state.items.push(newItem);
+      addedItems.push(newItem);
       const m = E.getMerchant(REG, tx.name, state.date, state.custom);
       if (m.needsCat) openItemIds.add(id);
     });
     importBannerText = `✓ 已從${sourceName}加入 ${txList.length} 筆消費`;
     renderAll();
+    // 同步送回 Google 記帳本走 ingest 交叉核對去重
+    addedItems.forEach(it => pushTxToLedgerInBackground(it));
   }
 
   function consumeUrlImports() {
@@ -961,9 +1246,9 @@
     const todayStr = clampDate(E.todayTaipei());
     const [, m, d] = state.date.split('-').map(Number);
 
-    // 單行精簡狀態文字
     const tags = [`${m}/${d}(${E.WEEKDAY[ctx.hInfo.wd]})`];
     if (ctx.holiday) tags.push('假日');
+    if (hasLedgerConnected()) tags.push('☁記帳本');
     if (!ctx.lv2) tags.push('LV1');
     if (ctx.lp) tags.push('LP券');
     $('contextDateText').textContent = tags.join('・');
@@ -981,7 +1266,6 @@
     $('lpCouponTitle').textContent = cInfo ? `已領 ${m} 月 LINE Pay 加碼券（+${cInfo.rate}%）` : '當月無 LINE Pay 加碼券';
     $('lpCouponDesc').textContent = cInfo ? `每月上限 ${cInfo.cap} 點` : '';
 
-    // 最近 7 天歷史紀錄
     $('historyBox').innerHTML = state.history.length
       ? state.history.map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)">
           <span><b>${esc(h.date.slice(5))}</b>・${esc(h.planName)}（${h.pts} 點／$${h.totalAmt.toLocaleString('en-US')}）</span>
@@ -990,9 +1274,8 @@
             <button type="button" class="btn-text" data-hdel="${esc(h.date)}">✕</button>
           </span>
         </div>`).join('')
-      : '<p class="small">尚無歸檔紀錄（隔天開啟時可一鍵歸檔前日消費）。</p>';
+      : '<p class="small">尚無本機歸檔（連上 Google 記帳本後可直接改日期調閱任何一天的雲端消費）。</p>';
 
-    // 自訂店家
     const cNames = Object.keys(state.custom);
     $('customStoreList').innerHTML = cNames.length
       ? cNames.map(n => {
@@ -1032,7 +1315,9 @@
       planEl.className = 'hero-plan idle';
       planEl.textContent = '尚未加入消費';
       ptsEl.textContent = '';
-      advEl.textContent = '輸入店家與金額，自動算 23:59 前切哪個最多點';
+      advEl.textContent = hasLedgerConnected()
+        ? '今日 Google 記帳本尚無台新卡消費（可點右上角 ☁ 同步）'
+        : '輸入店家與金額，自動算 23:59 前切哪個最多點';
     } else if (dayCalc.verdict === 'no_amt') {
       planEl.className = 'hero-plan idle';
       planEl.textContent = '請輸入消費金額';
@@ -1094,6 +1379,13 @@
 
   function buildItemDetailHtml(item, m, bestPlanId, ctx) {
     const out = [];
+    if (item.sourceText) {
+      const statusHtml = item.crossChecked
+        ? `<span style="color:var(--green);font-weight:600">✓ 已交叉核對（${esc(item.sourceText)}${item.invoiceNo ? `・發票 ${esc(item.invoiceNo)}` : ''}）</span>`
+        : `<span class="muted">☁ 記帳本來源：${esc(item.sourceText)}（待 Gmail／發票入帳後自動交叉核對）</span>`;
+      out.push(`<div>${statusHtml}</div>`);
+    }
+
     if (m.guess || m.custom) {
       out.push(`<div>
         <span class="small">分類（${m.guess ? '系統推測' : '自訂'}，依實際簽單為準）：</span>
@@ -1124,7 +1416,7 @@
     const isFav = state.favs.includes(m.name);
     out.push(`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px">
       <button type="button" class="btn-text" data-item-fav>${isFav ? '★ 移除常用' : '☆ 加常用'}</button>
-      <button type="button" class="btn-text accent" data-remove>刪除此筆</button>
+      <button type="button" class="btn-text accent" data-remove>從試算移除</button>
     </div>`);
     return out.join('');
   }
@@ -1148,14 +1440,14 @@
       </div>`;
     } else if (state.example && state.items.length) {
       notices += `<div class="notice-strip notice-info">
-        <span>目前為範例資料</span>
-        <button type="button" class="btn-text accent" data-clear-example>清空開始記帳</button>
+        <span>目前為範例資料${hasLedgerConnected() ? '' : '（可點右上角 ☁ 連帳本 自動帶入）'}</span>
+        <button type="button" class="btn-text accent" data-clear-example>清空</button>
       </div>`;
     }
     $('calcNoticeBox').innerHTML = notices;
 
     if (!state.items.length) {
-      $('purchaseList').innerHTML = '<p class="muted" style="text-align:center;padding:18px 0">尚無消費，請從上方輸入或點選常用店家</p>';
+      $('purchaseList').innerHTML = '<p class="muted" style="text-align:center;padding:18px 0">尚無消費，請從上方輸入、點常用店家或點右上角「☁ 同步」</p>';
       return;
     }
 
@@ -1164,7 +1456,9 @@
       const m = res.merchant;
       const isOpen = openItemIds.has(it.id);
       const payOpts = E.PAYS.map(p => `<option value="${esc(p.id)}"${p.id === it.pay ? ' selected' : ''}>${esc(p.short)}</option>`).join('');
-      const flagTag = m.needsCat ? '<span class="item-tag">選分類</span>' : '';
+      const flagTag = m.needsCat
+        ? '<span class="item-tag">選分類</span>'
+        : (it.crossChecked ? '<span class="item-tag" style="background:var(--green-soft);color:var(--green)">✓核對</span>' : '');
 
       return `<div class="item-row" data-id="${it.id}">
         <div class="item-line">
@@ -1182,7 +1476,6 @@
     }).join('');
   }
 
-  // ---- 查店家極簡渲染 ----
   function renderLookupResult() {
     const box = $('lookupResultBox');
     if (!lookupTargetName) { box.innerHTML = ''; return; }

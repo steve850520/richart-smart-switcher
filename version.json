@@ -1,6 +1,6 @@
 {
-  "appVersion": "2.2.1",
-  "rulesVersion": "2026.12.27-v2.2.1",
-  "updatedAt": "2026-12-27 15:42",
-  "notes": "支援 Apple Pay 捷徑商家與幣別金額無空白黏合格式解析"
+  "appVersion": "2.3.0",
+  "rulesVersion": "2026.12.27-v2.3.0",
+  "updatedAt": "2026-12-27 22:42",
+  "notes": "打通 Google 記帳本雲端同步、台新卡消費自動篩選與 Apple Pay 背景交叉核對捷徑"
 }

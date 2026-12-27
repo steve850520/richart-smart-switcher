@@ -1194,6 +1194,145 @@
     return results;
   }
 
+  // =========================================================================
+  // ---- 與「自動記帳本 (expense-app)」Google Sheet 雲端交易彙整與篩選 ----
+  // =========================================================================
+
+  const TAISHIN_CARD_NAME_RE = /台新|richart|玫瑰|太陽|gogo|flygo|切換刷/i;
+  const NON_CARD_LEDGER_PAYMENTS = new Set(['cash', 'easycard', 'ipas', 'company_points', 'bank_transfer']);
+  const LEDGER_SOURCE_NAMES = {
+    notification: '手機捷徑',
+    shortcut: '手機捷徑',
+    sms: '簡訊',
+    gmail: 'Gmail',
+    einvoice: '電子發票',
+    invos: '發票存摺',
+    manual: '手動記帳',
+  };
+
+  function toTaipeiDateStr(val) {
+    const raw = String(val || '').trim();
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m && !raw.includes('T')) {
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
+    return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
+  }
+
+  // 將記帳本 (expense-app) 的交易清單篩選出指定日期屬於台新 Richart 卡的消費，並對應至本引擎通路與付款方式
+  function filterAndMapLedgerTransactions(reg, ledgerTxs, {
+    dateStr,
+    ledgerCards = [],
+    last4Filter = '',
+    memberFilter = '',
+    customMap = {},
+    payOverrides = {},
+  } = {}) {
+    if (!Array.isArray(ledgerTxs) || !dateStr) return [];
+
+    // 找出記帳本卡片庫中屬於「台新」與「明確屬於他行」的卡片 ID / 末四碼
+    const taishinCardIds = new Set();
+    const otherBankCardIds = new Set();
+    const otherBankLast4s = new Set();
+    const taishinLast4s = new Set();
+
+    const userLast4s = String(last4Filter || '')
+      .split(/[,，\s/]+/)
+      .map(s => s.trim())
+      .filter(s => /^\d{4}$/.test(s));
+    userLast4s.forEach(l4 => taishinLast4s.add(l4));
+
+    (ledgerCards || []).forEach(c => {
+      if (!c || !c.id) return;
+      const isTaishin = TAISHIN_CARD_NAME_RE.test(String(c.name || ''))
+        || (c.last4 && taishinLast4s.has(String(c.last4)));
+      if (isTaishin) {
+        taishinCardIds.add(String(c.id));
+        if (c.last4) taishinLast4s.add(String(c.last4));
+      } else {
+        otherBankCardIds.add(String(c.id));
+        if (c.last4) otherBankLast4s.add(String(c.last4));
+      }
+    });
+
+    const mapped = [];
+    for (const tx of ledgerTxs) {
+      if (!tx) continue;
+      // 1. 只取指定日期且屬於實際消費支出（排除轉帳、繳卡費、ATM提款、收入、退款）
+      const txDay = toTaipeiDateStr(tx.occurredAt || tx.date);
+      if (txDay !== dateStr) continue;
+      if (tx.countsAsExpense === false) continue;
+      const kind = tx.txType || tx.type || tx.kind || 'expense';
+      if (kind !== 'expense') continue;
+      const amt = Math.round(Number(tx.amount) || 0);
+      if (!(amt > 0)) continue;
+
+      // 2. 成員篩選（若有指定家庭成員）
+      if (memberFilter && tx.member && tx.member !== memberFilter && tx.member !== 'shared') continue;
+
+      // 3. 排除現金、悠遊卡、一卡通、公司點數、銀行轉帳
+      const pm = String(tx.paymentMethod || 'unknown').toLowerCase();
+      if (NON_CARD_LEDGER_PAYMENTS.has(pm)) continue;
+
+      // 4. 排除明確標記為「他行信用卡」的交易；若使用者有填台新卡末四碼，且該筆帶有不同末四碼則排除
+      const txCardId = tx.cardId ? String(tx.cardId) : '';
+      const txLast4 = tx.cardLast4 ? String(tx.cardLast4).trim() : '';
+      if (txCardId && otherBankCardIds.has(txCardId) && !taishinCardIds.has(txCardId)) continue;
+      if (taishinLast4s.size > 0 && txLast4 && !taishinLast4s.has(txLast4)) continue;
+      if (taishinLast4s.size === 0 && txLast4 && otherBankLast4s.has(txLast4)) continue;
+
+      // 5. 決定付款方式（支援從商家字串如「連加*」「台新Pay」自動細分，並保留使用者在本工具手動調整過的 payOverrides）
+      const combinedHint = [tx.merchant, tx.note, (tx.items || []).join(' ')].filter(Boolean).join(' ');
+      let payHint = '';
+      if (pm === 'line_pay') payHint = 'linepay';
+      else if (pm === 'jkopay' || pm === 'pxpay_plus') payHint = 'other';
+      else {
+        const det = detectPayAndCleanShop(combinedHint, '');
+        if (det.detectedPay) payHint = det.detectedPay;
+        else if (pm === 'credit_card') payHint = 'card';
+      }
+
+      // 外幣交易且無特定台灣錢包 → 視為海外消費或對應商家
+      const isFx = tx.currency && String(tx.currency).toUpperCase() !== 'TWD';
+      const rawMerchant = String(tx.merchant || tx.title || '').trim() || (isFx ? '海外消費（外幣或海外商家）' : '其他一般店家');
+      const resolved = resolveImportedMerchant(reg, rawMerchant, payHint, { dateStr, customMap });
+      let finalName = resolved ? resolved.matchedName : rawMerchant;
+      if (isFx && !resolved?.isKnown) {
+        finalName = '海外消費（外幣或海外商家）';
+      }
+
+      const ledgerId = String(tx.id || `${txDay}-${amt}-${rawMerchant}`);
+      const finalPay = (payOverrides && payOverrides[ledgerId])
+        || (resolved && payHint ? resolved.pay : (payHint || (resolved && resolved.pay) || 'card'));
+
+      const rawSources = Array.isArray(tx.sources) && tx.sources.length
+        ? tx.sources
+        : (tx.source ? [tx.source] : ['manual']);
+      const sourceLabels = [...new Set(rawSources.map(s => LEDGER_SOURCE_NAMES[s] || s))];
+
+      mapped.push({
+        ledgerId,
+        rawMerchant,
+        name: finalName,
+        isKnown: !!(resolved && resolved.isKnown) || isFx,
+        amt,
+        pay: PAY_MAP[finalPay] ? finalPay : 'card',
+        cardLast4: txLast4,
+        invoiceNo: tx.invoiceNo || '',
+        sources: rawSources,
+        sourceText: sourceLabels.join('＋'),
+        crossChecked: rawSources.length >= 2,
+        needsReview: !!tx.needsReview,
+      });
+    }
+
+    return mapped;
+  }
+
   return {
     PAYS,
     PAY_MAP,
@@ -1238,5 +1377,7 @@
     detectPayAndCleanShop,
     resolveImportedMerchant,
     parseTransactionsText,
+    toTaipeiDateStr,
+    filterAndMapLedgerTransactions,
   };
 });

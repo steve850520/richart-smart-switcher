@@ -2,9 +2,9 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="台新 Richart 卡極簡好用的切換刷試算與店家查詢工具（非官方）">
+  <meta name="description" content="台新 Richart 卡極簡好用的切換刷試算與店家查詢工具，支援連動 Google 自動記帳本交叉核對（非官方）">
   <meta name="theme-color" content="#D70C18">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,14 +18,15 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <!-- 極簡頂部列（含即時版本檢查按鈕） -->
+  <!-- 極簡頂部列（含版本檢查與 Google 記帳本一鍵同步） -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <h1>Richart 聰明切</h1>
-        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.2.1</button>
+        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.3.0</button>
       </div>
       <div class="top-actions">
+        <button type="button" class="ghost-top-btn" id="cloudSyncBtn" title="從 Google 記帳本同步今日消費">☁ 同步</button>
         <button type="button" class="ghost-top-btn" id="themeBtn" aria-label="切換深淺色">🌙</button>
         <button type="button" class="ghost-top-btn" id="settingsBtn" aria-expanded="false">設定</button>
       </div>
@@ -36,42 +37,68 @@
     <!-- 設定面板（平時隱藏，點右上角「設定」才展開） -->
     <section id="settingsPanel" class="card" style="margin-bottom:12px" hidden>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="font-size:1rem">設定與紀錄</h2>
+        <h2 style="font-size:1rem">設定與雲端連動</h2>
         <button type="button" class="btn btn-sm" id="closeSettingsBtn">完成</button>
       </div>
 
-      <div style="display:grid;gap:10px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <label for="dateInput" class="muted">消費日期</label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <input type="date" id="dateInput" class="input" style="width:auto;height:36px" min="2026-07-01" max="2027-12-31">
-            <label style="display:flex;align-items:center;gap:4px;font-size:0.86rem;cursor:pointer">
-              <input type="checkbox" id="holidayCheck" style="accent-color:var(--red)"> 假日
-            </label>
-            <button type="button" class="btn-text accent" id="todayBtn" hidden>回今天</button>
+      <!-- Google 記帳本連動（與 expense-app 共用同一個 Apps Script 帳本） -->
+      <details class="acc" id="ledgerAcc" open>
+        <summary>☁ 連結 Google 自動記帳本（交叉核對）</summary>
+        <div class="acc-body">
+          <p class="small">填入您「記帳本」的 Apps Script 網址與 Token 後，桌面全螢幕 App 與 Apple Pay 捷徑就能透過 Google 表格 100% 永久同步，並與 Gmail／電子發票自動交叉核對去重。</p>
+          <input type="url" id="ledgerUrlInput" class="input" style="height:38px;font-size:0.88rem" placeholder="Apps Script 網址 (https://script.google.com/.../exec)" autocomplete="off">
+          <div style="display:grid;grid-template-columns:1fr 125px;gap:6px">
+            <input type="password" id="ledgerTokenInput" class="input" style="height:38px;font-size:0.88rem" placeholder="個人 API_TOKEN" autocomplete="off">
+            <input type="text" id="ledgerLast4Input" class="input" style="height:38px;font-size:0.88rem" maxlength="19" inputmode="numeric" placeholder="台新末四碼(選填)">
           </div>
+          <label class="check-line" style="padding:4px 0" for="pushBackCheck">
+            <input type="checkbox" id="pushBackCheck" checked>
+            <span class="small" style="color:var(--tx)">在此頁手動新增／貼上的消費，也一併送回 Google 記帳本交叉核對</span>
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary" id="saveLedgerBtn">儲存並同步</button>
+            <button type="button" class="btn btn-sm" id="scanGmailBtn">掃描新信件並同步</button>
+            <button type="button" class="btn-text" id="unlinkLedgerBtn">中斷</button>
+          </div>
+          <p class="small" id="ledgerStatusMsg"></p>
         </div>
-        <p class="small" id="holidayDesc"></p>
+      </details>
 
-        <label class="check-line" for="lv2Check">
-          <input type="checkbox" id="lv2Check" checked>
-          <span>
-            <b style="font-size:0.9rem">已設定台新帳戶自動扣繳（LEVEL 2）</b>
-            <span class="small" style="display:block">未勾選時各方案最高封頂 1.3%</span>
-          </span>
-        </label>
+      <details class="acc">
+        <summary>日期、自動扣繳與加碼券</summary>
+        <div class="acc-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <label for="dateInput" class="muted">消費日期</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="date" id="dateInput" class="input" style="width:auto;height:36px" min="2026-07-01" max="2027-12-31">
+              <label style="display:flex;align-items:center;gap:4px;font-size:0.86rem;cursor:pointer">
+                <input type="checkbox" id="holidayCheck" style="accent-color:var(--red)"> 假日
+              </label>
+              <button type="button" class="btn-text accent" id="todayBtn" hidden>回今天</button>
+            </div>
+          </div>
+          <p class="small" id="holidayDesc"></p>
 
-        <label class="check-line" for="lpCouponCheck">
-          <input type="checkbox" id="lpCouponCheck">
-          <span>
-            <b style="font-size:0.9rem" id="lpCouponTitle">當月 LINE Pay 加碼券</b>
-            <span class="small" id="lpCouponDesc" style="display:block"></span>
-          </span>
-        </label>
-      </div>
+          <label class="check-line" for="lv2Check">
+            <input type="checkbox" id="lv2Check" checked>
+            <span>
+              <b style="font-size:0.9rem;color:var(--tx)">已設定台新帳戶自動扣繳（LEVEL 2）</b>
+              <span class="small" style="display:block">未勾選時各方案最高封頂 1.3%</span>
+            </span>
+          </label>
 
-      <details class="acc" style="margin-top:8px">
-        <summary>最近 7 天歸檔紀錄</summary>
+          <label class="check-line" for="lpCouponCheck">
+            <input type="checkbox" id="lpCouponCheck">
+            <span>
+              <b style="font-size:0.9rem;color:var(--tx)" id="lpCouponTitle">當月 LINE Pay 加碼券</b>
+              <span class="small" id="lpCouponDesc" style="display:block"></span>
+            </span>
+          </label>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>最近 7 天本機歸檔</summary>
         <div class="acc-body" id="historyBox"></div>
       </details>
 
@@ -91,7 +118,7 @@
       <details class="acc">
         <summary>版本資訊與備份</summary>
         <div class="acc-body">
-          <p class="small">目前版本：<b id="aboutVer">v2.2.1</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
+          <p class="small">目前版本：<b id="aboutVer">v2.3.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="btn btn-sm" id="forceRefreshBtn">🔄 強制重抓最新版本</button>
             <button type="button" class="btn btn-sm" id="exportBtn">匯出備份</button>
@@ -163,7 +190,7 @@
               <label class="chip" style="cursor:pointer">
                 選截圖辨識 <input type="file" id="ocrImageInput" accept="image/*" hidden>
               </label>
-              <button type="button" class="chip" data-imode="shortcut" aria-pressed="false">iPhone 捷徑</button>
+              <button type="button" class="chip" data-imode="shortcut" aria-pressed="false">Apple Pay 捷徑</button>
             </div>
             <button type="button" class="btn-text" id="closeImportBtn">收合</button>
           </div>
@@ -182,21 +209,31 @@
             </div>
           </div>
 
-          <!-- 模式：iPhone 捷徑極簡步驟 -->
+          <!-- 模式：Apple Pay 背景寫入 Google 交叉核對捷徑 -->
           <div id="importShortcutView" style="display:grid;gap:8px;font-size:0.84rem" hidden>
             <div>
-              <b>A. Apple Pay 刷完自動記</b>
-              <p class="muted">捷徑 App → 自動化 →「交易」勾台新卡（立即執行）→「打開網址」填入：</p>
-              <code class="url-chip" id="applePayUrlSample"></code>
-              <button type="button" class="btn btn-sm" data-copy-url="applepay">複製網址範本</button>
+              <b>推薦：感應 Richart 卡 → 背景送入 Google 帳本交叉核對</b>
+              <p class="muted" style="margin-top:4px">保留您的第一階段「感應 Richart 卡 時」，下面<b>只放 1 個動作</b>（刷卡不跳網頁、不報 RTF 錯誤，並自動與 Gmail／電子發票交叉核對去重）：</p>
+              <ol style="padding-left:1.2rem;margin-top:6px;display:grid;gap:4px;color:var(--tx2)">
+                <li>刪除舊的文字／URL 動作，搜尋並加入 <b>「取得 URL 內容」</b>。</li>
+                <li>網址貼您的 <b>Apps Script <code>/exec</code> 網址</b>，點展開箭頭將方法改為 <b><code>POST</code></b>，要求主體選 <b><code>JSON</code></b>。</li>
+                <li>新增以下 5 個文字欄位：<br>
+                  • <code>token</code>：您的個人 Token<br>
+                  • <code>action</code>：<code>ingest</code><br>
+                  • <code>source</code>：<code>notification</code><br>
+                  • <code>merchant</code>：點鍵盤上方選 <b>捷徑輸入 → 商家</b><br>
+                  • <code>text</code>：輸入 <code>Apple Pay 刷卡消費金額 </code> 後面接 <b>捷徑輸入 → 數量</b>（有設末四碼可再補 <code> 末四碼XXXX</code>）
+                </li>
+              </ol>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" id="copyExecUrlBtn">複製已儲存的 /exec 網址</button>
+              </div>
             </div>
             <div style="border-top:1px solid var(--line);padding-top:8px">
-              <b>B. Richart 明細截圖 0.2 秒匯入</b>
-              <p class="muted">新增捷徑（開啟分享表單）→「從影像中擷取文字」→「URL 編碼」→「打開網址」接在下方網址後：</p>
+              <b>備用：Richart 明細截圖 0.2 秒網址匯入</b>
               <code class="url-chip" id="ocrUrlSample"></code>
               <button type="button" class="btn btn-sm" data-copy-url="ocr">複製截圖網址</button>
             </div>
-            <p class="small">※ Safari 與桌面主畫面 App 資料獨立；若用桌面 App，捷徑最後一步改「拷貝至剪貼簿」再點「讀取剪貼簿」即可。</p>
           </div>
         </div>
       </div>
@@ -246,8 +283,8 @@
       <div class="card">
         <h2 style="font-size:1rem;margin-bottom:6px">常見問題</h2>
         <details class="acc">
-          <summary>如何加到 iPhone 主畫面當 App 用？</summary>
-          <div class="acc-body"><p>Safari 開啟本頁 → 點底部「分享」→「加入主畫面」，沒網路也能離線開啟。</p></div>
+          <summary>Google 記帳本是怎麼做交叉核對的？</summary>
+          <div class="acc-body"><p>當您感應 Apple Pay 觸發捷徑送進 Google 帳本後，系統會先即時入帳；後續 Gmail 收到台新消費通知信、或財政部電子發票／發票存摺匯入時，後端會依「正規化店名＋同金額＋2～5 天內」自動合併成同一筆並補上品名與發票號碼，不會重複計算！點明細右側「⋯」即可看到交叉核對狀態。</p></div>
         </details>
         <details class="acc">
           <summary>超商（7-11、全家）與全聯怎麼刷？</summary>
