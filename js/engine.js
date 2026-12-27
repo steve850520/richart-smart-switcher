@@ -1155,8 +1155,8 @@
       }
 
       // 情況 3B：同一行同時有「店名」與「金額」（例如 "全家便利商店 NT$120"、"NT$390 NETFLIX.COM"、"全家 120 台新pay"）
-      // 先嘗試帶有幣別符號的金額
-      let inlineMatch = cleaned.match(/^(.+?)\s+(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?(?:\s+(.+))?$/i);
+      // 先嘗試帶有幣別符號的金額（允許店名與 NT$/$ 之間沒有空白，例如捷徑「[商家][數量] apple pay」產生的 "全家NT$120 apple pay"）
+      let inlineMatch = cleaned.match(/^(.+?)\s*(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?(?:\s+(.+))?$/i);
       if (inlineMatch) {
         const shopPart = `${inlineMatch[1]} ${inlineMatch[3] || ''}`.trim();
         if (pushTx(shopPart, inlineMatch[2])) {

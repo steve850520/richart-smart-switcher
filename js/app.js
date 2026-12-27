@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.2.1';
   const STORAGE_KEY = 'richart-smart-pro-v1';
   const DEFAULT_FAVS = ['7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越', '蝦皮', 'momo', 'Uber Eats'];
 

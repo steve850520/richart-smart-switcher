@@ -529,7 +529,7 @@ details.acc[open] summary::after { content: "－"; }
     <div class="topbar-inner">
       <div class="brand">
         <h1>Richart 聰明切</h1>
-        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.2.0</button>
+        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.2.1</button>
       </div>
       <div class="top-actions">
         <button type="button" class="ghost-top-btn" id="themeBtn" aria-label="切換深淺色">🌙</button>
@@ -597,7 +597,7 @@ details.acc[open] summary::after { content: "－"; }
       <details class="acc">
         <summary>版本資訊與備份</summary>
         <div class="acc-body">
-          <p class="small">目前版本：<b id="aboutVer">v2.2.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
+          <p class="small">目前版本：<b id="aboutVer">v2.2.1</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="btn btn-sm" id="forceRefreshBtn">🔄 強制重抓最新版本</button>
             <button type="button" class="btn btn-sm" id="exportBtn">匯出備份</button>
@@ -1932,8 +1932,8 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
       }
 
       // 情況 3B：同一行同時有「店名」與「金額」（例如 "全家便利商店 NT$120"、"NT$390 NETFLIX.COM"、"全家 120 台新pay"）
-      // 先嘗試帶有幣別符號的金額
-      let inlineMatch = cleaned.match(/^(.+?)\s+(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?(?:\s+(.+))?$/i);
+      // 先嘗試帶有幣別符號的金額（允許店名與 NT$/$ 之間沒有空白，例如捷徑「[商家][數量] apple pay」產生的 "全家NT$120 apple pay"）
+      let inlineMatch = cleaned.match(/^(.+?)\s*(?:NT\$|TWD|NTD|\$|臺幣|台幣)\s*([0-9,]+(?:\.\d{1,2})?)\s*元?(?:\s+(.+))?$/i);
       if (inlineMatch) {
         const shopPart = `${inlineMatch[1]} ${inlineMatch[3] || ''}`.trim();
         if (pushTx(shopPart, inlineMatch[2])) {
@@ -2024,7 +2024,7 @@ window.__RICHART_INLINE_DATA__ = {"rules":{"_about":"台新 Richart 卡整合優
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.2.1';
   const STORAGE_KEY = 'richart-smart-pro-v1';
   const DEFAULT_FAVS = ['7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越', '蝦皮', 'momo', 'Uber Eats'];
 
