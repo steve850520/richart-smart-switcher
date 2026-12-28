@@ -326,5 +326,45 @@ test('記帳本雲端彙整：自動篩選當日台新卡消費、排除現金�
   assert.strictEqual(mapped[2].pay, 'tspay'); // 保留使用者微調的台新Pay
 });
 
+// 12. v2.4.0 多成員嚴格隔離測試（不同家人的台新 Richart 卡各自獨立計算，絕不混算）
+test('多成員嚴格分流：不同家人的消費與各自台新卡末四碼完全隔離（支援中文成員名與末四碼自動反推持卡人）', () => {
+  const ledgerMembers = [
+    { id: 'me', name: '我' },
+    { id: 'wife', name: '老婆' },
+  ];
+  const ledgerCards = [
+    { id: 'c_my_richart', name: '台新 Richart 卡', member: 'me', last4: '8899' },
+    { id: 'c_wife_richart', name: '台新玫瑰卡', member: 'wife', last4: '5566' },
+  ];
+  const ledgerTxs = [
+    // 1. 「我」的消費（海底撈 1580）
+    { id: 'm1', occurredAt: '2026-12-27T04:00:00.000Z', amount: 1580, merchant: '海底撈', paymentMethod: 'credit_card', member: 'me', cardLast4: '8899', txType: 'expense', countsAsExpense: true },
+    // 2. 「老婆」的消費（新光三越 3200，member 欄位寫中文稱呼「老婆」）
+    { id: 'w1', occurredAt: '2026-12-27T05:00:00.000Z', amount: 3200, merchant: '新光三越', paymentMethod: 'credit_card', member: '老婆', cardLast4: '5566', txType: 'expense', countsAsExpense: true },
+    // 3. 未標 member 但帶有老婆台新卡末四碼 5566 的 Gmail 通知 → 應自動歸給老婆，不混入「我」
+    { id: 'w2', occurredAt: '2026-12-27T06:00:00.000Z', amount: 450, merchant: '康是美', paymentMethod: 'credit_card', member: '', cardLast4: '5566', txType: 'expense', countsAsExpense: true },
+  ];
+
+  const myRows = E.filterAndMapLedgerTransactions(reg, ledgerTxs, {
+    dateStr: '2026-12-27',
+    ledgerCards,
+    ledgerMembers,
+    defaultMemberId: 'me',
+    memberFilter: 'me',
+  });
+  assert.strictEqual(myRows.length, 1);
+  assert.strictEqual(myRows[0].name, '海底撈');
+
+  const wifeRows = E.filterAndMapLedgerTransactions(reg, ledgerTxs, {
+    dateStr: '2026-12-27',
+    ledgerCards,
+    ledgerMembers,
+    defaultMemberId: 'me',
+    memberFilter: 'wife',
+  });
+  assert.strictEqual(wifeRows.length, 2);
+  assert.deepStrictEqual(wifeRows.map(r => r.name), ['新光三越', '康是美']);
+});
+
 console.log(`\n=== 測試結果：通過 ${pass} / ${pass + fail} 項 ===`);
 if (fail > 0) process.exit(1);

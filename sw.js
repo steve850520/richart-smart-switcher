@@ -2,7 +2,7 @@
  * 策略：所有 HTML / JS / CSS / JSON 一律採用 Network-First（有網路永遠優先抓最新版，沒網路才退回離線快取），
  * 字型與圖示採用 Cache-First，徹底解決 iPhone Safari / 主畫面 App 卡在舊版快取的問題。
  */
-const CACHE_NAME = 'richart-pro-v2.3.0';
+const CACHE_NAME = 'richart-pro-v2.4.0';
 const ASSETS = [
   './',
   './index.html',

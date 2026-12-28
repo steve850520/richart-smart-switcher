@@ -1,12 +1,12 @@
-/* Richart 聰明切 v2.3.0 — 極簡化前端互動層 + Google 自動記帳本 (expense-app) 雙向同步與交叉核對 */
+/* Richart 聰明切 v2.4.0 — 極簡化前端 + Google 記帳本多成員嚴格分流與雙向交叉核對 */
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const STORAGE_KEY = 'richart-smart-pro-v1';
-  // 與同網域 steve850520.github.io/expense-app 共用相同的 localStorage 金鑰，在 Safari 下甚至免重貼即可自動接通！
   const SHARED_ENDPOINT_KEY = 'expense.endpoint';
   const SHARED_TOKEN_KEY = 'expense.token';
+  const SHARED_MY_MEMBER_KEY = 'expense.myMemberId';
   const DEFAULT_FAVS = ['7-11', '全家', '一般餐廳（實體店）', '50嵐', '新光三越', '蝦皮', 'momo', 'Uber Eats'];
 
   const E = window.RichartEngine;
@@ -37,13 +37,26 @@
       itemsDate: today,
       dateManual: false,
       holidayOverride: null,
+      // 多成員清單（與記帳本同步）與目前選取的成員 ID
+      ledgerMembers: [{ id: 'me', name: '我' }],
+      defaultMemberId: 'me',
+      activeMember: 'me',
+      myDeviceMember: '',
+      // 每位成員各自獨立的台新卡狀態（不同人獨立切換方案，不混用！）
+      planByMember: { me: 'pay' },
+      lv2ByMember: { me: true },
+      lpByMember: {},     // memberId -> { '2026-12': true }
+      last4ByMember: {},  // memberId -> '8899'
+      itemsByMember: {},  // memberId -> items[]
+      itemsDateByMember: {},
+      // 相容舊版單人欄位
       currentPlan: 'pay',
       lv2: true,
       lpMonths: {},
+      ledgerLast4: '',
       favs: [...DEFAULT_FAVS],
       custom: {},
-      payOverrides: {}, // ledgerId -> 使用者在聰明切裡微調的付款方式（例如把超商改標為 tspay）
-      ledgerLast4: '',
+      payOverrides: {},
       pushToLedger: true,
       history: [],
       example: true,
@@ -87,51 +100,127 @@
     return Boolean(c.endpoint && c.token);
   }
 
+  function sanitizeItems(arr, fallback) {
+    if (!Array.isArray(arr)) return fallback;
+    return arr.map((it, idx) => ({
+      id: Number.isSafeInteger(it.id) ? it.id : idx + 1,
+      name: String(it.name || '其他一般店家'),
+      amt: Math.min(999999, Math.max(0, Math.floor(Number(it.amt) || 0))),
+      pay: E.PAY_MAP[it.pay] ? it.pay : 'card',
+      ledgerId: it.ledgerId || null,
+      sourceText: it.sourceText || '',
+      crossChecked: !!it.crossChecked,
+      invoiceNo: it.invoiceNo || '',
+    }));
+  }
+
   function loadState() {
     const def = defaultState();
+    let sharedMyId = '';
+    try { sharedMyId = localStorage.getItem(SHARED_MY_MEMBER_KEY) || ''; } catch (e) {}
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return def;
+      if (!raw) {
+        if (sharedMyId) { def.myDeviceMember = sharedMyId; def.activeMember = sharedMyId; }
+        return def;
+      }
       const s = JSON.parse(raw);
       if (!s || typeof s !== 'object') return def;
       const today = clampDate(E.todayTaipei());
-      return {
+      const members = Array.isArray(s.ledgerMembers) && s.ledgerMembers.length
+        ? s.ledgerMembers.filter(m => m && m.id).map(m => ({ id: String(m.id), name: String(m.name || m.id) }))
+        : def.ledgerMembers;
+      const myDev = s.myDeviceMember || sharedMyId || members[0].id;
+      const active = members.some(m => m.id === s.activeMember)
+        ? s.activeMember
+        : (members.some(m => m.id === myDev) ? myDev : members[0].id);
+
+      const st = {
         theme: ['light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'auto',
         date: s.dateManual ? clampDate(s.date) : today,
         itemsDate: /^\d{4}-\d{2}-\d{2}$/.test(s.itemsDate) ? s.itemsDate : (s.date || today),
         dateManual: !!s.dateManual,
         holidayOverride: typeof s.holidayOverride === 'boolean' ? s.holidayOverride : null,
+        ledgerMembers: members,
+        defaultMemberId: s.defaultMemberId || members[0].id,
+        activeMember: active,
+        myDeviceMember: myDev,
+        planByMember: (s.planByMember && typeof s.planByMember === 'object') ? s.planByMember : { [active]: s.currentPlan || 'pay' },
+        lv2ByMember: (s.lv2ByMember && typeof s.lv2ByMember === 'object') ? s.lv2ByMember : { [active]: s.lv2 !== false },
+        lpByMember: (s.lpByMember && typeof s.lpByMember === 'object') ? s.lpByMember : { [active]: s.lpMonths || {} },
+        last4ByMember: (s.last4ByMember && typeof s.last4ByMember === 'object') ? s.last4ByMember : (s.ledgerLast4 ? { [active]: s.ledgerLast4 } : {}),
+        itemsByMember: (s.itemsByMember && typeof s.itemsByMember === 'object') ? s.itemsByMember : {},
+        itemsDateByMember: (s.itemsDateByMember && typeof s.itemsDateByMember === 'object') ? s.itemsDateByMember : {},
         currentPlan: typeof s.currentPlan === 'string' ? s.currentPlan : 'pay',
         lv2: s.lv2 !== false,
         lpMonths: s.lpMonths && typeof s.lpMonths === 'object' ? s.lpMonths : {},
+        ledgerLast4: typeof s.ledgerLast4 === 'string' ? s.ledgerLast4 : '',
         favs: Array.isArray(s.favs) ? s.favs : [...DEFAULT_FAVS],
         custom: s.custom && typeof s.custom === 'object' ? s.custom : {},
         payOverrides: s.payOverrides && typeof s.payOverrides === 'object' ? s.payOverrides : {},
-        ledgerLast4: typeof s.ledgerLast4 === 'string' ? s.ledgerLast4 : '',
         pushToLedger: s.pushToLedger !== false,
         history: Array.isArray(s.history) ? s.history.slice(0, 14) : [],
         example: !!s.example,
-        items: Array.isArray(s.items)
-          ? s.items.map((it, idx) => ({
-              id: Number.isSafeInteger(it.id) ? it.id : idx + 1,
-              name: String(it.name || '其他一般店家'),
-              amt: Math.min(999999, Math.max(0, Math.floor(Number(it.amt) || 0))),
-              pay: E.PAY_MAP[it.pay] ? it.pay : 'card',
-              ledgerId: it.ledgerId || null,
-              sourceText: it.sourceText || '',
-              crossChecked: !!it.crossChecked,
-              invoiceNo: it.invoiceNo || '',
-            }))
-          : def.items,
+        items: sanitizeItems(s.items, def.items),
       };
+      // 將目前成員的狀態對齊頂層工作欄位
+      loadActiveMemberIntoWorkingFields(st);
+      return st;
     } catch (e) {
       return def;
     }
   }
 
+  // ---- 多成員獨立工作區切換 ----
+  function getActiveMemberObj() {
+    return state.ledgerMembers.find(m => m.id === state.activeMember) || state.ledgerMembers[0] || { id: 'me', name: '我' };
+  }
+
+  function persistWorkingFieldsToActiveMember(st = state) {
+    const mid = st.activeMember || 'me';
+    st.planByMember[mid] = st.currentPlan;
+    st.lv2ByMember[mid] = st.lv2;
+    st.lpByMember[mid] = st.lpMonths;
+    st.last4ByMember[mid] = st.ledgerLast4;
+    if (!st.example) {
+      st.itemsByMember[mid] = st.items;
+      st.itemsDateByMember[mid] = st.itemsDate;
+    }
+  }
+
+  function loadActiveMemberIntoWorkingFields(st = state) {
+    const mid = st.activeMember || 'me';
+    st.currentPlan = st.planByMember[mid] || 'pay';
+    st.lv2 = st.lv2ByMember[mid] !== undefined ? st.lv2ByMember[mid] : true;
+    st.lpMonths = st.lpByMember[mid] || {};
+    st.ledgerLast4 = st.last4ByMember[mid] || '';
+    if (Array.isArray(st.itemsByMember[mid])) {
+      st.items = sanitizeItems(st.itemsByMember[mid], []);
+      st.itemsDate = st.itemsDateByMember[mid] || st.date;
+      st.example = false;
+    } else if (!st.example) {
+      st.items = [];
+      st.itemsDate = st.date;
+    }
+  }
+
+  function switchActiveMember(nextMemberId) {
+    if (!nextMemberId || nextMemberId === state.activeMember) return;
+    persistWorkingFieldsToActiveMember();
+    state.activeMember = nextMemberId;
+    openItemIds.clear();
+    importBannerText = '';
+    loadActiveMemberIntoWorkingFields();
+    if (cachedLedgerTxs) {
+      applyCachedLedgerToCurrentDate();
+    }
+    $('ledgerLast4Input').value = state.ledgerLast4;
+    renderAll();
+  }
+
   function saveState() {
+    persistWorkingFieldsToActiveMember();
     try {
-      // 不把敏感 token 存進匯出用的 state，token 獨立存在 SHARED_TOKEN_KEY
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
@@ -189,32 +278,59 @@
   function updateCloudBtnLabel(label) {
     const btn = $('cloudSyncBtn');
     if (!btn) return;
-    if (label) {
-      btn.textContent = label;
-      return;
-    }
-    btn.textContent = hasLedgerConnected() ? '☁ 同步' : '☁ 連帳本';
+    btn.textContent = label || (hasLedgerConnected() ? '☁ 同步' : '☁ 連帳本');
   }
 
-  // 將快取的雲端帳本交易套用到目前檢視的日期
+  function ingestLedgerSettings(settingsObj) {
+    if (!settingsObj || typeof settingsObj !== 'object') return;
+    if (Array.isArray(settingsObj.cards)) {
+      cachedLedgerCards = settingsObj.cards;
+    }
+    if (Array.isArray(settingsObj.members) && settingsObj.members.length) {
+      persistWorkingFieldsToActiveMember();
+      state.ledgerMembers = settingsObj.members
+        .filter(m => m && m.id)
+        .map(m => ({ id: String(m.id), name: String(m.name || m.id) }));
+      state.defaultMemberId = settingsObj.defaultMember || state.ledgerMembers[0].id;
+
+      // 確認這台手機預設本人與目前選取成員在清單內
+      let sharedMy = '';
+      try { sharedMy = localStorage.getItem(SHARED_MY_MEMBER_KEY) || ''; } catch (e) {}
+      const preferred = state.myDeviceMember || sharedMy || state.defaultMemberId;
+      if (!state.ledgerMembers.some(m => m.id === state.activeMember)) {
+        state.activeMember = state.ledgerMembers.some(m => m.id === preferred)
+          ? preferred
+          : state.ledgerMembers[0].id;
+      }
+      if (!state.ledgerMembers.some(m => m.id === state.myDeviceMember)) {
+        state.myDeviceMember = state.activeMember;
+      }
+      loadActiveMemberIntoWorkingFields();
+      $('ledgerLast4Input').value = state.ledgerLast4;
+    }
+  }
+
+  // 將快取的雲端帳本交易（僅限目前選取的這一位成員！）套用到目前檢視的日期
   function applyCachedLedgerToCurrentDate() {
     if (!cachedLedgerTxs) return 0;
+    const mid = state.activeMember;
     const mapped = E.filterAndMapLedgerTransactions(REG, cachedLedgerTxs, {
       dateStr: state.date,
       ledgerCards: cachedLedgerCards,
+      ledgerMembers: state.ledgerMembers,
+      defaultMemberId: state.defaultMemberId,
       last4Filter: state.ledgerLast4,
+      memberFilter: mid,
       customMap: state.custom,
       payOverrides: state.payOverrides,
     });
 
-    // 若已連上記帳本，自動清掉初始範例資料
     if (state.example) {
       state.items = [];
       state.example = false;
       openItemIds.clear();
     }
 
-    // 保留使用者在今天本機新增但尚未同步的項目（若店名與金額相同則自動合併歸戶至 ledgerId，避免重複）
     const localNonLedger = (state.itemsDate === state.date ? state.items : []).filter(it => !it.ledgerId);
     const mergedItems = [];
     const usedLocalIdx = new Set();
@@ -248,6 +364,7 @@
 
     state.items = mergedItems;
     state.itemsDate = state.date;
+    persistWorkingFieldsToActiveMember();
     return mapped.length;
   }
 
@@ -266,25 +383,28 @@
     if (!silent) setLedgerStatus(scanGmail ? '正在掃描最新 Gmail／發票並交叉核對…' : '正在讀取 Google 記帳本…');
 
     try {
+      // 先取一次完整清單與成員／卡片設定，確保成員名單永遠最新
       if (scanGmail) {
         const sRes = await callLedgerApi('sync', { days: 2, includeList: true });
-        if (sRes.settings && Array.isArray(sRes.settings.cards)) cachedLedgerCards = sRes.settings.cards;
-        if (Array.isArray(sRes.transactions)) {
+        if (sRes.settings) ingestLedgerSettings(sRes.settings);
+        if (Array.isArray(sRes.transactions) && cachedLedgerCards.length) {
           cachedLedgerTxs = sRes.transactions;
         } else {
           const listRes = await callLedgerApi('list', { includeSettings: true });
+          if (listRes.settings) ingestLedgerSettings(listRes.settings);
           cachedLedgerTxs = listRes.transactions || [];
-          if (listRes.settings && Array.isArray(listRes.settings.cards)) cachedLedgerCards = listRes.settings.cards;
         }
       } else {
         const listRes = await callLedgerApi('list', { includeSettings: true });
+        if (listRes.settings) ingestLedgerSettings(listRes.settings);
         cachedLedgerTxs = listRes.transactions || [];
-        if (listRes.settings && Array.isArray(listRes.settings.cards)) cachedLedgerCards = listRes.settings.cards;
       }
 
       const count = applyCachedLedgerToCurrentDate();
+      const memberObj = getActiveMemberObj();
+      const whoPrefix = state.ledgerMembers.length > 1 ? `【${memberObj.name}】` : '';
       const crossCount = state.items.filter(i => i.crossChecked).length;
-      const msg = `✓ 已同步 Google 記帳本：${state.date.slice(5)} 共 ${count} 筆刷卡${crossCount ? `（${crossCount} 筆已完成多來源交叉核對）` : ''}`;
+      const msg = `✓ 已同步${whoPrefix} ${state.date.slice(5)} 共 ${count} 筆台新消費${crossCount ? `（${crossCount} 筆已交叉核對）` : ''}`;
       setLedgerStatus(msg, false);
       if (!silent) importBannerText = msg;
       renderAll();
@@ -297,7 +417,7 @@
     }
   }
 
-  // 當使用者在聰明切手動新增或貼上消費時，背景送回 Google 記帳本走 ingest 交叉核對去重
+  // 手動新增或貼上的消費同步送回 Google 記帳本時，明確帶入目前成員 member！
   async function pushTxToLedgerInBackground(item) {
     if (!hasLedgerConnected() || !state.pushToLedger || !(item.amt > 0) || item.pushedToLedger) return;
     item.pushedToLedger = true;
@@ -310,6 +430,7 @@
     try {
       const res = await callLedgerApi('ingest', {
         source: 'notification',
+        member: state.activeMember,
         merchant: item.name,
         occurredAt: state.date,
         text: `${payWord} 於 ${item.name} 消費金額 NT$${item.amt}${l4Text}`,
@@ -386,7 +507,7 @@
     $('ledgerTokenInput').value = creds.token;
     $('ledgerLast4Input').value = state.ledgerLast4;
     $('pushBackCheck').checked = state.pushToLedger;
-    if (hasLedgerConnected()) $('ledgerAcc').open = false; // 已連線時預設收起保持設定頁清爽
+    if (hasLedgerConnected()) $('ledgerAcc').open = false;
     updateCloudBtnLabel();
 
     bindEvents();
@@ -394,7 +515,6 @@
     consumeUrlImports();
     renderAll();
 
-    // 若已連結 Google 記帳本，開啟時自動拉取最新帳本消費！
     if (hasLedgerConnected()) {
       syncWithLedger({ scanGmail: false, silent: true });
     }
@@ -481,15 +601,18 @@
     const prevDate = state.itemsDate || state.date;
     const prevCalc = E.calcDay(REG, state.items, getCtx(prevDate), state.custom);
     const bestPlan = prevCalc.best ? prevCalc.best.plan : REG.planById[state.currentPlan];
+    const mObj = getActiveMemberObj();
     const entry = {
       date: prevDate,
+      memberId: mObj.id,
+      memberName: mObj.name,
       planId: bestPlan.id,
       planName: bestPlan.name,
       pts: prevCalc.best ? prevCalc.best.sure : 0,
       totalAmt: state.items.reduce((s, i) => s + (i.amt || 0), 0),
       items: state.items.map(i => ({ name: i.name, amt: i.amt, pay: i.pay })),
     };
-    state.history = [entry, ...state.history.filter(h => h.date !== prevDate)].slice(0, 14);
+    state.history = [entry, ...state.history.filter(h => !(h.date === prevDate && (h.memberId || 'me') === mObj.id))].slice(0, 14);
     if (prevCalc.best && prevCalc.best.sure > 0 && E.planOpen(REG, bestPlan.id, state.date)) {
       state.currentPlan = bestPlan.id;
     }
@@ -505,6 +628,33 @@
     $('verBtn').addEventListener('click', handleVersionClick);
     $('forceRefreshBtn').addEventListener('click', forceUpdateApp);
     $('cloudSyncBtn').addEventListener('click', () => syncWithLedger({ scanGmail: false, silent: false }));
+
+    // 成員切換列點擊
+    $('memberBar').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-member-id]');
+      if (!btn) return;
+      switchActiveMember(btn.dataset.memberId);
+    });
+
+    // 設定這台手機的預設本人
+    $('myMemberSelect').addEventListener('change', e => {
+      const chosen = e.target.value;
+      state.myDeviceMember = chosen;
+      try { localStorage.setItem(SHARED_MY_MEMBER_KEY, chosen); } catch (err) {}
+      switchActiveMember(chosen);
+      saveState();
+      renderMemberBar();
+    });
+
+    $('ledgerLast4Input').addEventListener('change', e => {
+      state.ledgerLast4 = e.target.value.trim();
+      persistWorkingFieldsToActiveMember();
+      if (cachedLedgerTxs) {
+        state.items = [];
+        applyCachedLedgerToCurrentDate();
+      }
+      renderAll();
+    });
 
     $('saveLedgerBtn').addEventListener('click', () => {
       const url = $('ledgerUrlInput').value.trim();
@@ -637,20 +787,25 @@
     $('historyBox').addEventListener('click', e => {
       const restoreBtn = e.target.closest('button[data-hrestore]');
       if (restoreBtn) {
-        const found = state.history.find(h => h.date === restoreBtn.dataset.hrestore);
+        const idx = Number(restoreBtn.dataset.hrestore);
+        const found = state.history[idx];
         if (!found) return;
+        if (found.memberId && state.ledgerMembers.some(m => m.id === found.memberId)) {
+          switchActiveMember(found.memberId);
+        }
         state.date = clampDate(found.date);
         state.dateManual = state.date !== clampDate(E.todayTaipei());
         state.itemsDate = state.date;
         state.example = false;
-        state.items = found.items.map((it, idx) => ({ id: Date.now() + idx, name: it.name, amt: it.amt, pay: it.pay }));
+        state.items = found.items.map((it, i) => ({ id: Date.now() + i, name: it.name, amt: it.amt, pay: it.pay }));
         $('settingsPanel').hidden = true;
         renderAll();
         return;
       }
       const delBtn = e.target.closest('button[data-hdel]');
       if (delBtn) {
-        state.history = state.history.filter(h => h.date !== delBtn.dataset.hdel);
+        const idx = Number(delBtn.dataset.hdel);
+        state.history = state.history.filter((_, i) => i !== idx);
         renderAll();
       }
     });
@@ -685,6 +840,7 @@
     });
 
     $('exportBtn').addEventListener('click', () => {
+      persistWorkingFieldsToActiveMember();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1179,13 +1335,18 @@
     });
     importBannerText = `✓ 已從${sourceName}加入 ${txList.length} 筆消費`;
     renderAll();
-    // 同步送回 Google 記帳本走 ingest 交叉核對去重
     addedItems.forEach(it => pushTxToLedgerInBackground(it));
   }
 
   function consumeUrlImports() {
     if (!location.search) return;
     const params = new URLSearchParams(location.search);
+    const memberParam = params.get('member') || params.get('user');
+    if (memberParam) {
+      const mHit = state.ledgerMembers.find(m => m.id === memberParam || m.name === memberParam);
+      if (mHit) switchActiveMember(mHit.id);
+    }
+
     const shopParam = params.get('shop') || params.get('store') || params.get('merchant') || params.get('add') || params.get('name');
     const amtParam = params.get('amt') || params.get('amount') || params.get('price');
     const payParam = params.get('pay') || params.get('payment') || '';
@@ -1202,14 +1363,38 @@
     if (textParam) {
       imported.push(...E.parseTransactionsText(REG, textParam, { dateStr: state.date, customMap: state.custom }));
     }
-    if (shopParam || amtParam || textParam) {
+    if (shopParam || amtParam || textParam || memberParam) {
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     }
     if (imported.length) commitImportedTxs(imported, 'iPhone 捷徑');
   }
 
   // ---- 畫面渲染 ----
+  function renderMemberBar() {
+    const bar = $('memberBar');
+    const multi = state.ledgerMembers.length > 1;
+    bar.hidden = !multi;
+    $('myMemberRow').hidden = !multi;
+
+    if (multi) {
+      bar.innerHTML = state.ledgerMembers.map(m => {
+        const isActive = m.id === state.activeMember;
+        const isMe = m.id === state.myDeviceMember;
+        return `<button type="button" class="member-pill${isActive ? ' active' : ''}" data-member-id="${esc(m.id)}">${isMe ? '👤 ' : ''}${esc(m.name)}</button>`;
+      }).join('');
+
+      $('myMemberSelect').innerHTML = state.ledgerMembers.map(m =>
+        `<option value="${esc(m.id)}"${m.id === state.myDeviceMember ? ' selected' : ''}>${esc(m.name)}</option>`
+      ).join('');
+    }
+
+    const mObj = getActiveMemberObj();
+    const sampleEl = $('shortcutMemberSample');
+    if (sampleEl) sampleEl.textContent = mObj.name;
+  }
+
   function renderAll() {
+    renderMemberBar();
     renderSettingsAndContext();
     renderFavs();
     const dayCalc = E.calcDay(REG, state.items, getCtx(), state.custom);
@@ -1245,8 +1430,11 @@
     const ctx = getCtx();
     const todayStr = clampDate(E.todayTaipei());
     const [, m, d] = state.date.split('-').map(Number);
+    const mObj = getActiveMemberObj();
 
-    const tags = [`${m}/${d}(${E.WEEKDAY[ctx.hInfo.wd]})`];
+    const tags = [];
+    if (state.ledgerMembers.length > 1) tags.push(mObj.name);
+    tags.push(`${m}/${d}(${E.WEEKDAY[ctx.hInfo.wd]})`);
     if (ctx.holiday) tags.push('假日');
     if (hasLedgerConnected()) tags.push('☁記帳本');
     if (!ctx.lv2) tags.push('LV1');
@@ -1267,13 +1455,16 @@
     $('lpCouponDesc').textContent = cInfo ? `每月上限 ${cInfo.cap} 點` : '';
 
     $('historyBox').innerHTML = state.history.length
-      ? state.history.map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)">
-          <span><b>${esc(h.date.slice(5))}</b>・${esc(h.planName)}（${h.pts} 點／$${h.totalAmt.toLocaleString('en-US')}）</span>
-          <span style="display:flex;gap:6px">
-            <button type="button" class="btn-text accent" data-hrestore="${esc(h.date)}">載入</button>
-            <button type="button" class="btn-text" data-hdel="${esc(h.date)}">✕</button>
-          </span>
-        </div>`).join('')
+      ? state.history.map((h, idx) => {
+          const who = (state.ledgerMembers.length > 1 && h.memberName) ? `${h.memberName}・` : '';
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)">
+            <span><b>${esc(h.date.slice(5))}</b>・${esc(who)}${esc(h.planName)}（${h.pts} 點／$${h.totalAmt.toLocaleString('en-US')}）</span>
+            <span style="display:flex;gap:6px">
+              <button type="button" class="btn-text accent" data-hrestore="${idx}">載入</button>
+              <button type="button" class="btn-text" data-hdel="${idx}">✕</button>
+            </span>
+          </div>`;
+        }).join('')
       : '<p class="small">尚無本機歸檔（連上 Google 記帳本後可直接改日期調閱任何一天的雲端消費）。</p>';
 
     const cNames = Object.keys(state.custom);
@@ -1307,16 +1498,18 @@
     const ptsEl = $('verdictPtsText');
     const advEl = $('verdictAdviceText');
     const doneBtn = $('markSwitchedBtn');
+    const mObj = getActiveMemberObj();
+    const who = state.ledgerMembers.length > 1 ? `【${mObj.name}】` : '';
 
     hero.classList.remove('is-switch', 'is-stay');
     doneBtn.hidden = true;
 
     if (dayCalc.verdict === 'empty') {
       planEl.className = 'hero-plan idle';
-      planEl.textContent = '尚未加入消費';
+      planEl.textContent = `${who}尚未加入消費`;
       ptsEl.textContent = '';
       advEl.textContent = hasLedgerConnected()
-        ? '今日 Google 記帳本尚無台新卡消費（可點右上角 ☁ 同步）'
+        ? `今日 Google 記帳本尚無${mObj.name}的台新卡消費`
         : '輸入店家與金額，自動算 23:59 前切哪個最多點';
     } else if (dayCalc.verdict === 'no_amt') {
       planEl.className = 'hero-plan idle';
@@ -1333,7 +1526,7 @@
       planEl.className = 'hero-plan stay';
       planEl.textContent = `不用切（保留${dayCalc.cur.plan.name}）`;
       ptsEl.textContent = `${dayCalc.cur.sure.toLocaleString('en-US')} 點`;
-      advEl.textContent = '目前方案已是最高點數，省下今日切換次數';
+      advEl.textContent = `${who}目前方案已是最高點數，省下今日切換次數`;
     } else {
       hero.classList.add('is-switch');
       const tieNames = dayCalc.ties.length > 2
@@ -1342,7 +1535,7 @@
       planEl.className = 'hero-plan';
       planEl.textContent = `切 ${tieNames}`;
       ptsEl.textContent = `${dayCalc.best.sure.toLocaleString('en-US')} 點`;
-      advEl.textContent = `比目前「${dayCalc.cur.plan.name}」（${dayCalc.cur.sure} 點）多 +${dayCalc.diffPts} 點${dayCalc.couponCapped ? '・LP券已封頂' : ''}`;
+      advEl.textContent = `${who}比目前「${dayCalc.cur.plan.name}」（${dayCalc.cur.sure} 點）多 +${dayCalc.diffPts} 點${dayCalc.couponCapped ? '・LP券已封頂' : ''}`;
       doneBtn.hidden = false;
     }
 
@@ -1440,7 +1633,7 @@
       </div>`;
     } else if (state.example && state.items.length) {
       notices += `<div class="notice-strip notice-info">
-        <span>目前為範例資料${hasLedgerConnected() ? '' : '（可點右上角 ☁ 連帳本 自動帶入）'}</span>
+        <span>目前為範例資料${hasLedgerConnected() ? '' : '（點右上角 ☁ 連帳本 自動帶入）'}</span>
         <button type="button" class="btn-text accent" data-clear-example>清空</button>
       </div>`;
     }

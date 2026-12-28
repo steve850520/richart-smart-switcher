@@ -1223,10 +1223,12 @@
     return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
   }
 
-  // 將記帳本 (expense-app) 的交易清單篩選出指定日期屬於台新 Richart 卡的消費，並對應至本引擎通路與付款方式
+  // 將記帳本 (expense-app) 的交易清單篩選出指定日期與指定成員屬於台新 Richart 卡的消費
   function filterAndMapLedgerTransactions(reg, ledgerTxs, {
     dateStr,
     ledgerCards = [],
+    ledgerMembers = [],
+    defaultMemberId = '',
     last4Filter = '',
     memberFilter = '',
     customMap = {},
@@ -1234,28 +1236,61 @@
   } = {}) {
     if (!Array.isArray(ledgerTxs) || !dateStr) return [];
 
-    // 找出記帳本卡片庫中屬於「台新」與「明確屬於他行」的卡片 ID / 末四碼
-    const taishinCardIds = new Set();
-    const otherBankCardIds = new Set();
-    const otherBankLast4s = new Set();
-    const taishinLast4s = new Set();
+    // 建立成員名稱 / ID 對照表（expense-app 的 tx.member 可能是 member.id 或舊資料的 member.name）
+    const memberIdByToken = new Map();
+    (ledgerMembers || []).forEach(m => {
+      if (!m || !m.id) return;
+      memberIdByToken.set(String(m.id).trim().toLowerCase(), String(m.id));
+      if (m.name) memberIdByToken.set(String(m.name).trim().toLowerCase(), String(m.id));
+    });
+    const resolveMemberId = raw => {
+      const k = String(raw || '').trim().toLowerCase();
+      if (!k) return '';
+      return memberIdByToken.get(k) || String(raw).trim();
+    };
+    const targetMemberId = resolveMemberId(memberFilter);
+    const fallbackDefaultId = resolveMemberId(defaultMemberId)
+      || (ledgerMembers && ledgerMembers[0] && String(ledgerMembers[0].id)) || '';
+
+    // 找出記帳本卡片庫中：
+    // 1. 屬於「目前成員」的台新卡 ID 與末四碼
+    // 2. 屬於「其他家人」的卡片 ID 與末四碼（即便同為台新卡，不同人的正卡也要嚴格分開！）
+    // 3. 屬於「他行（如玉山、國泰）」的卡片 ID 與末四碼
+    const myTaishinCardIds = new Set();
+    const myTaishinLast4s = new Set();
+    const excludedCardIds = new Set();
+    const excludedLast4s = new Set();
+    const cardOwnerById = new Map();
+    const cardOwnerByLast4 = new Map();
 
     const userLast4s = String(last4Filter || '')
       .split(/[,，\s/]+/)
       .map(s => s.trim())
       .filter(s => /^\d{4}$/.test(s));
-    userLast4s.forEach(l4 => taishinLast4s.add(l4));
+    userLast4s.forEach(l4 => myTaishinLast4s.add(l4));
 
     (ledgerCards || []).forEach(c => {
       if (!c || !c.id) return;
+      const cid = String(c.id);
+      const cOwner = (c.member && c.member !== 'shared') ? resolveMemberId(c.member) : '';
+      if (cOwner) {
+        cardOwnerById.set(cid, cOwner);
+        if (c.last4 && !cardOwnerByLast4.has(String(c.last4))) {
+          cardOwnerByLast4.set(String(c.last4), cOwner);
+        }
+      }
+      const belongsToOtherMember = Boolean(targetMemberId && cOwner && cOwner !== targetMemberId);
       const isTaishin = TAISHIN_CARD_NAME_RE.test(String(c.name || ''))
-        || (c.last4 && taishinLast4s.has(String(c.last4)));
-      if (isTaishin) {
-        taishinCardIds.add(String(c.id));
-        if (c.last4) taishinLast4s.add(String(c.last4));
+        || (c.last4 && myTaishinLast4s.has(String(c.last4)));
+
+      if (belongsToOtherMember || !isTaishin) {
+        excludedCardIds.add(cid);
+        if (c.last4 && !myTaishinLast4s.has(String(c.last4))) {
+          excludedLast4s.add(String(c.last4));
+        }
       } else {
-        otherBankCardIds.add(String(c.id));
-        if (c.last4) otherBankLast4s.add(String(c.last4));
+        myTaishinCardIds.add(cid);
+        if (c.last4) myTaishinLast4s.add(String(c.last4));
       }
     });
 
@@ -1271,19 +1306,30 @@
       const amt = Math.round(Number(tx.amount) || 0);
       if (!(amt > 0)) continue;
 
-      // 2. 成員篩選（若有指定家庭成員）
-      if (memberFilter && tx.member && tx.member !== memberFilter && tx.member !== 'shared') continue;
+      const txCardId = tx.cardId ? String(tx.cardId) : '';
+      const txLast4 = tx.cardLast4 ? String(tx.cardLast4).trim() : '';
+
+      // 2. 嚴格家庭成員分流（不同人的台新卡各自獨立切換方案，絕不混算！）
+      if (targetMemberId) {
+        let txOwner = resolveMemberId(tx.member);
+        // 若交易未填 member 或標為 shared，優先從綁定卡片／卡號末四碼反推持卡人，否則歸給預設主成員
+        if (!txOwner || txOwner === 'shared') {
+          txOwner = (txCardId && cardOwnerById.get(txCardId))
+            || (txLast4 && cardOwnerByLast4.get(txLast4))
+            || (myTaishinLast4s.size > 0 && txLast4 && myTaishinLast4s.has(txLast4) ? targetMemberId : '')
+            || fallbackDefaultId;
+        }
+        if (txOwner && txOwner !== targetMemberId) continue;
+      }
 
       // 3. 排除現金、悠遊卡、一卡通、公司點數、銀行轉帳
       const pm = String(tx.paymentMethod || 'unknown').toLowerCase();
       if (NON_CARD_LEDGER_PAYMENTS.has(pm)) continue;
 
-      // 4. 排除明確標記為「他行信用卡」的交易；若使用者有填台新卡末四碼，且該筆帶有不同末四碼則排除
-      const txCardId = tx.cardId ? String(tx.cardId) : '';
-      const txLast4 = tx.cardLast4 ? String(tx.cardLast4).trim() : '';
-      if (txCardId && otherBankCardIds.has(txCardId) && !taishinCardIds.has(txCardId)) continue;
-      if (taishinLast4s.size > 0 && txLast4 && !taishinLast4s.has(txLast4)) continue;
-      if (taishinLast4s.size === 0 && txLast4 && otherBankLast4s.has(txLast4)) continue;
+      // 4. 排除他行卡或其他家人的卡；若該位成員已設定專屬台新末四碼，則卡號不符者一律排除
+      if (txCardId && excludedCardIds.has(txCardId) && !myTaishinCardIds.has(txCardId)) continue;
+      if (myTaishinLast4s.size > 0 && txLast4 && !myTaishinLast4s.has(txLast4)) continue;
+      if (myTaishinLast4s.size === 0 && txLast4 && excludedLast4s.has(txLast4)) continue;
 
       // 5. 決定付款方式（支援從商家字串如「連加*」「台新Pay」自動細分，並保留使用者在本工具手動調整過的 payOverrides）
       const combinedHint = [tx.merchant, tx.note, (tx.items || []).join(' ')].filter(Boolean).join(' ');

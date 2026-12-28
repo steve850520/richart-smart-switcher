@@ -1,6 +1,6 @@
 {
-  "appVersion": "2.3.0",
-  "rulesVersion": "2026.12.27-v2.3.0",
-  "updatedAt": "2026-12-27 22:42",
-  "notes": "打通 Google 記帳本雲端同步、台新卡消費自動篩選與 Apple Pay 背景交叉核對捷徑"
+  "appVersion": "2.4.0",
+  "rulesVersion": "2026.12.27-v2.4.0",
+  "updatedAt": "2026-12-27 22:53",
+  "notes": "支援記帳本多成員獨立分流、各自記憶目前方案與台新卡末四碼、Apple Pay 捷徑成員歸戶"
 }

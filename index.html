@@ -23,7 +23,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>Richart 聰明切</h1>
-        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.3.0</button>
+        <button type="button" class="ver-btn" id="verBtn" title="點此檢查最新版本">v2.4.0</button>
       </div>
       <div class="top-actions">
         <button type="button" class="ghost-top-btn" id="cloudSyncBtn" title="從 Google 記帳本同步今日消費">☁ 同步</button>
@@ -49,7 +49,11 @@
           <input type="url" id="ledgerUrlInput" class="input" style="height:38px;font-size:0.88rem" placeholder="Apps Script 網址 (https://script.google.com/.../exec)" autocomplete="off">
           <div style="display:grid;grid-template-columns:1fr 125px;gap:6px">
             <input type="password" id="ledgerTokenInput" class="input" style="height:38px;font-size:0.88rem" placeholder="個人 API_TOKEN" autocomplete="off">
-            <input type="text" id="ledgerLast4Input" class="input" style="height:38px;font-size:0.88rem" maxlength="19" inputmode="numeric" placeholder="台新末四碼(選填)">
+            <input type="text" id="ledgerLast4Input" class="input" style="height:38px;font-size:0.88rem" maxlength="19" inputmode="numeric" placeholder="此人台新末四碼">
+          </div>
+          <div id="myMemberRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px" hidden>
+            <span class="small" style="color:var(--tx)">這台手機預設本人：</span>
+            <select id="myMemberSelect" class="input" style="width:auto;height:34px;font-size:0.85rem"></select>
           </div>
           <label class="check-line" style="padding:4px 0" for="pushBackCheck">
             <input type="checkbox" id="pushBackCheck" checked>
@@ -118,7 +122,7 @@
       <details class="acc">
         <summary>版本資訊與備份</summary>
         <div class="acc-body">
-          <p class="small">目前版本：<b id="aboutVer">v2.3.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
+          <p class="small">目前版本：<b id="aboutVer">v2.4.0</b>（規則確認日：<span id="rulesDate">2026/12/24</span>）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="btn btn-sm" id="forceRefreshBtn">🔄 強制重抓最新版本</button>
             <button type="button" class="btn btn-sm" id="exportBtn">匯出備份</button>
@@ -129,6 +133,9 @@
         </div>
       </details>
     </section>
+
+    <!-- 多成員切換列（帳本有 2 位以上成員時自動顯示，每人各自獨立切換方案） -->
+    <div id="memberBar" class="member-bar" role="tablist" aria-label="切換持卡成員" hidden></div>
 
     <!-- 三格乾淨分頁 -->
     <nav class="tab-bar" role="tablist" aria-label="功能切換">
@@ -217,10 +224,11 @@
               <ol style="padding-left:1.2rem;margin-top:6px;display:grid;gap:4px;color:var(--tx2)">
                 <li>刪除舊的文字／URL 動作，搜尋並加入 <b>「取得 URL 內容」</b>。</li>
                 <li>網址貼您的 <b>Apps Script <code>/exec</code> 網址</b>，點展開箭頭將方法改為 <b><code>POST</code></b>，要求主體選 <b><code>JSON</code></b>。</li>
-                <li>新增以下 5 個文字欄位：<br>
+                <li>新增以下欄位（文字）：<br>
                   • <code>token</code>：您的個人 Token<br>
                   • <code>action</code>：<code>ingest</code><br>
                   • <code>source</code>：<code>notification</code><br>
+                  • <code>member</code>：<b id="shortcutMemberSample">您的成員稱呼</b>（區分不同家人）<br>
                   • <code>merchant</code>：點鍵盤上方選 <b>捷徑輸入 → 商家</b><br>
                   • <code>text</code>：輸入 <code>Apple Pay 刷卡消費金額 </code> 後面接 <b>捷徑輸入 → 數量</b>（有設末四碼可再補 <code> 末四碼XXXX</code>）
                 </li>

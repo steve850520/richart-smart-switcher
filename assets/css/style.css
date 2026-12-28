@@ -134,6 +134,31 @@ button { cursor: pointer; }
   padding: 12px 14px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 
+/* ---- 家庭成員切換列（多成員時才顯示，每人獨立試算）---- */
+.member-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+.member-pill {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--tx2);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.member-pill.active {
+  background: var(--tx);
+  border-color: var(--tx);
+  color: var(--bg);
+}
+
 /* ---- 分頁切換 ---- */
 .tab-bar {
   display: grid;
